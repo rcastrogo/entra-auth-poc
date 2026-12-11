@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_ALLOWED_DOMAIN: ${GOOGLE_ALLOWED_DOMAIN:-}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-dev-only-change-me}
+    ports:
+      - "8000:8000"   # solo para ver /docs (Swagger); el frontend accede por la red interna
+
+  frontend:
+    build: ./frontend
+    environment:
+      # nginx los inyecta en /config.js al arrancar (window.RUNTIME_CONFIG)
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
