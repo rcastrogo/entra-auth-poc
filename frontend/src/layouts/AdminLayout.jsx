@@ -1,37 +1,56 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
+import RouteOutlet from '../components/RouteOutlet';
 import Header from '../components/Header';
-import {User, Settings, FileText,  Rows2, LayoutDashboard, BarChart} from 'lucide-react';
+import {User, Settings, FileText,  Rows2, BarChart} from 'lucide-react';
+import { cn } from '../lib/utils';
 
-const sidebarLink = ({ isActive }) =>
-  `block rounded-md px-3 py-2 text-sm transition ${
-    isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
-  }`;
+const sidebarLink = (extra = '') => ({ isActive }) =>
+    cn(
+      'block rounded-md px-3 py-2 text-sm transition',
+      extra,
+      isActive
+        ? 'bg-primary text-primary-foreground'
+        : 'text-muted-foreground hover:bg-muted'
+    );
 
 export default function AdminLayout() {
   return (
-    <div className="flex flex-col">
+    <div className="flex min-h-dvh flex-col">
       <Header />
-      <div className="flex min-h-[calc(100vh-57px)]">
+      <div className="flex flex-1">
         <aside className="flex w-64 shrink-0 flex-col gap-1 border-r border-border bg-background p-4">
-          <NavLink to="/admin" end className={sidebarLink}>
+          <NavLink to="/admin" end className={sidebarLink()}>
             <BarChart className="inline mr-2 size-4 align-text-bottom" />
             Resumen
           </NavLink>
-          <NavLink to="/admin/users" className={sidebarLink}>
+          <NavLink to="/admin/users" className={sidebarLink()}>
             <User className="inline mr-2 size-4 align-text-bottom" />
             Usuarios
           </NavLink>
-          <NavLink to="/admin/settings" className={sidebarLink}>
+          <NavLink to="/admin/roles" className={sidebarLink()}>
+            <Rows2 className="inline mr-2 size-4 align-text-bottom" />
+            Roles
+          </NavLink>
+          <NavLink to="/admin/settings" className={sidebarLink()}>
             <Settings className="inline mr-2 size-4 align-text-bottom" />
             Configuración
           </NavLink>
-          <NavLink to="/admin/logs" className={sidebarLink}>
+          <NavLink to="/admin/logs" className={sidebarLink()}>
             <FileText className="inline mr-2 size-4 align-text-bottom" />
             Registros
           </NavLink>
+          <hr className="my-2 border-border" />
+          <NavLink to="/admin/dialog-examples" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            Diálogos
+          </NavLink>
+          <NavLink to="/admin/ui-example" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            UI.js
+          </NavLink>
         </aside>
         <main className="flex-1 p-4">
-          <Outlet />
+          <RouteOutlet />
         </main>
       </div>
     </div>

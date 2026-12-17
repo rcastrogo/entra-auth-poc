@@ -10,6 +10,7 @@ import {
   X,
   ExternalLink,
   ChevronDown,
+  LoaderCircle,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -37,7 +38,17 @@ export function Icon({ name, className }) {
   return <LucideIcon className={cn('size-4 shrink-0', className)} aria-hidden="true" />;
 }
 
-export function Spinner({ className }) {
+export function Spinner({mode = '', className }) {
+  if(mode === 'pulse') {
+    return (
+      <span className="relative grid size-6 shrink-0 place-items-center my-2">
+        <span className="absolute inset-0 rounded-full bg-primary/40 motion-safe:animate-ping [animation-duration:2.5s]" />
+        <span className="relative grid size-6 place-items-center rounded-full bg-primary/80 text-background">
+          <LoaderCircle className="size-4 motion-safe:animate-spin" fill="none" aria-hidden="true" />
+        </span>
+      </span>      
+    )
+  }
   return (
     <svg viewBox="0 0 24 24" className={cn('size-4 animate-spin', className)} fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity=".25" />
@@ -105,10 +116,15 @@ export function EmptyState({ children }) {
   return <p className="py-10 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
-export function LoadingState({ label = 'Cargando…' }) {
+export function LoadingState({ label = 'Cargando...', className = '' }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-      <Spinner /> {label}
+    <div  className={
+      cn(
+        "flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground", 
+        className
+      )}>
+      <Spinner mode="pulse" />
+      <span>{label}</span>    
     </div>
   );
 }
@@ -125,7 +141,7 @@ export function ErrorBanner({ error, onRetry }) {
 
 /* ---------- Formularios ---------- */
 export const inputClass =
-  'w-full rounded-md border bg-card px-3 py-2 text-sm text-card-foreground outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60';
+  'w-full rounded-md border bg-background px-3 py-2 text-sm text-card-foreground outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60';
 
 export const Input = ({ className, ...props }) => <input className={cn(inputClass, className)} autoComplete="off" {...props} />;
 export const Textarea = ({ className, ...props }) => <textarea className={cn(inputClass, className)} {...props} />;
@@ -185,9 +201,9 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title}
-        className={cn('relative flex max-h-[90vh] w-full flex-col rounded-2xl border bg-card text-card-foreground shadow-xl', modalSizes[size])}>
+        className={cn('relative flex max-h-[90vh] w-full flex-col rounded-2xl border bg-background/90 text-card-foreground shadow-xl', modalSizes[size])}>
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h3 className="text-lg font-semibold">{title}</h3>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar"><Icon name="x" /></Button>

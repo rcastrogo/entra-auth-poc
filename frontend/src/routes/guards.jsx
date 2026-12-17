@@ -4,10 +4,9 @@ import { LoadingPage } from '../pages/LoadingPage';
 
 export function GuestGuard() {
   const { user, loading } = useAuth();
-  const location = useLocation();
 
   if (loading) return <LoadingPage />;
-  if (user) return <Navigate to="/" replace state={{ from: location }} />;
+  if (user) return <Navigate to="/dashboard" replace />;
 
   return <Outlet />;
 }
@@ -15,10 +14,15 @@ export function GuestGuard() {
 export function AuthGuard() {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const { pathname } = location;
 
   if (loading) return <LoadingPage />;
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
 
+  const onChangePage = pathname === '/change-password';
+  if (user.mustChangePassword && !onChangePage) return <Navigate to={'/change-password'} replace />;
+  if (!user.mustChangePassword && onChangePage) return <Navigate to="/dashboard" replace />;
+  
   return <Outlet />;
 }
 

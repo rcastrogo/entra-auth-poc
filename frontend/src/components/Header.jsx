@@ -3,6 +3,7 @@ import PaletteSwitcher from './PaletteSwitcher';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
 import { Show } from './Show';
+import Logo from './Logo';
 import {
   Home,
   Mail,
@@ -14,9 +15,13 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
+import { useSyncExternalStore } from 'react';
+import { getSnapshot, subscribe } from '../services/dialog.service';
+
 export default function Header() {
   const { user } = useAuth();
   const isAdmin = Boolean(user && user.role === 'admin');
+  const { loading } = useSyncExternalStore(subscribe, getSnapshot);
 
   const navLinkClass = (extra = '') => ({ isActive }) =>
     cn(
@@ -31,18 +36,14 @@ export default function Header() {
   return (
     <>
       <header className="border-b border-border bg-card/60">
-        <div className="mx-auto max-w-6xl px-4 py-4 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            Aceleradores
-          </h1>
-        </div>
+        <Logo loading={loading} />
       </header>
 
       <nav
         aria-label="Navegación principal"
         className="sticky top-0 z-10 border-b border-border bg-card/95 backdrop-blur"
       >
-      <div className="mx-auto flex items-center gap-1.5 px-4 py-2">
+        <div className="mx-auto flex items-center gap-1.5 px-4 py-2">
           <NavLink to="/" end className={navLinkClass()}>
             <Home className="size-4 shrink-0" />
             <span className="ml-2 hidden sm:inline">Inicio</span>
@@ -99,6 +100,11 @@ export default function Header() {
               </NavLink>
             </Show>
           </div>
+          {loading > 0 && (
+            <div className="fixed inset-x-0 bottom-0 h-px overflow-hidden bg-primary/25" style={{ zIndex: 9999 }} role="progressbar" aria-label="Cargando">
+              <div className="dlg-progress h-full w-full bg-primary/85" />       
+            </div>
+          )}
         </div>
       </nav>
     </>

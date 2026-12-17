@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './theme/theme';
+import Background from './components/Background.jsx';
 import { GuestGuard, AuthGuard, AdminGuard } from './routes/guards';
 
 import PublicLayout from './layouts/PublicLayout';
@@ -20,6 +20,7 @@ const FeaturesPage = lazy(() => import('./pages/public/FeaturesPage'));
 const ContactPage = lazy(() => import('./pages/public/ContactPage'));
 
 const LoginPage = lazy(() => import('./pages/Login'));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
 
 const DashboardPage = lazy(() => import('./pages/app/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/app/ProfilePage'));
@@ -27,8 +28,12 @@ const SettingsPage = lazy(() => import('./pages/app/SettingsPage'));
 
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminRolesPage = lazy(() => import('./pages/admin/AdminRolesPage'));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 const AdminLogsPage = lazy(() => import('./pages/admin/AdminLogsPage'));
+
+const DialogExamplesPage = lazy(() => import('./pages/public/samples/DialogExamplesPage'));
+const UIExamplePage = lazy(() => import('./pages/public/samples/UIExamplePage'));
 
 function AppRoutes() {
   return (
@@ -52,6 +57,10 @@ function AppRoutes() {
         {/* 3) Rutas autenticadas - usuarios normales */}
         <Route element={<AuthGuard />}>
 
+          <Route element={<LoginLayout />}>
+            <Route path="/change-password" element={<ChangePasswordPage />} />
+          </Route>
+
           <Route element={<UserLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -63,8 +72,11 @@ function AppRoutes() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboardPage />} />
               <Route path="users" element={<AdminUsersPage />} />
+              <Route path="roles" element={<AdminRolesPage />} />
               <Route path="settings" element={<AdminSettingsPage />} />
               <Route path="logs" element={<AdminLogsPage />} />
+              <Route path="dialog-examples" element={<DialogExamplesPage />} />
+              <Route path="ui-example" element={<UIExamplePage />} />
             </Route>
           </Route>
         </Route>
@@ -79,13 +91,10 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <ThemeProvider>
-          <div className="bg" aria-hidden="true" />
-          <div className="bgGrain" aria-hidden="true" />
-          <AppRoutes />
-        </ThemeProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <Background />
+        <AppRoutes />
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

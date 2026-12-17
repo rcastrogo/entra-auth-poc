@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Al cargar la app: si hay token guardado, comprobamos con el backend que sigue siendo válido
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       setLoading(false);
@@ -28,6 +27,11 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('token');
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    window.addEventListener('auth:expired', logout);
+    return () => window.removeEventListener('auth:expired', logout);
+  }, [logout]);
 
   const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

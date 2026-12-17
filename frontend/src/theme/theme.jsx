@@ -23,6 +23,11 @@ export function ThemeProvider({ children }) {
   const [mode, setModeState] = useState(() => read('theme-mode', 'system'));
   const [palette, setPaletteState] = useState(() => read('theme-palette', 'violet'));
   const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  const [showBackground, setShowBackgroundState] = useState(
+    () => read('theme-background', 'true') === 'true'
+  );
+
+
 
   const isDark = mode === 'dark' || (mode === 'system' && systemDark);
 
@@ -50,10 +55,15 @@ export function ThemeProvider({ children }) {
     try { localStorage.setItem('theme-palette', p); } catch {}
   }, []);
 
+  const setShowBackground = useCallback((value) => {
+    setShowBackgroundState(value);
+    try { localStorage.setItem('theme-background', String(value)); } catch {}
+  }, []); 
+
   const toggleMode = useCallback(() => setMode(isDark ? 'light' : 'dark'), [isDark, setMode]);
 
   return (
-    <ThemeContext.Provider value={{ mode, setMode, isDark, toggleMode, palette, setPalette }}>
+    <ThemeContext.Provider value={{ mode, setMode, isDark, toggleMode, palette, setPalette, showBackground, setShowBackground }}>
       {children}
     </ThemeContext.Provider>
   );

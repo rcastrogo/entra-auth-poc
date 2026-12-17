@@ -1,14 +1,32 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMsal } from '@azure/msal-react';
+import { Zap } from 'lucide-react';
 import { loginRequest, entraEnabled, googleEnabled } from '../authConfig';
 import GoogleButton from '../components/GoogleButton';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { LoadingPage } from './LoadingPage';
+import { Card, Button, Field, Input, ErrorBanner } from '../components/ui';
+
+function Header() {
+  return (
+    <div className="mb-4 flex flex-col items-center text-center">
+      <span className="relative mb-2 grid size-10 place-items-center">
+        <span className="absolute inset-0 rounded-full bg-primary/40 motion-safe:animate-ping [animation-duration:2.5s]" />
+        <span className="relative grid size-10 place-items-center rounded-full bg-primary/80 text-background">
+          <Zap className="size- motion-safe:animate-pulse" fill="currentColor" aria-hidden="true" />
+        </span>
+      </span>
+      <h1 className="text-4xl font-bold leading-tight tracking-tight">Aceleradores</h1>
+      <p className="mt-1 text-xs text-muted-foreground">Inicia sesión para continuar.</p>
+    </div>
+  );
+}
 
 export default function Login() {
   const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('Rcg.1970');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(entraEnabled); // true mientras comprobamos si volvemos de Microsoft
 
@@ -16,6 +34,9 @@ export default function Login() {
   const { instance } = useMsal();
   const navigate = useNavigate();
   const started = useRef(false); // evita el doble efecto de StrictMode en dev
+
+  const goAfterLogin = (user) =>
+    navigate(user.mustChangePassword ? '/change-password' : '/dashboard', { replace: true });
 
   // ── Camino Entra ID, paso 2: al volver de Microsoft ──
   // handleRedirectPromise devuelve resultado SOLO si venimos de un redirect; si no, null.
@@ -33,7 +54,7 @@ export default function Login() {
         // El backend valida el ID token y nos devuelve SU token (igual que en el login local)
         const data = await api.loginMicrosoft(result.idToken);
         login(data.token, data.user);
-        navigate('/');
+        goAfterLogin(data.user);
       })
       .catch((err) => {
         console.error('[AUTH]', err);
@@ -42,36 +63,27 @@ export default function Login() {
       });
   }, [instance, login, navigate]);
 
-  // ── Camino usuario/contraseña ──
-  async function handleSubmit(e) {
+  // Flujo común: ejecuta la llamada de login y gestiona estado/errores
+  async function run(fn) {
+    setError('');
+    setIsLoading(true);
+    try {
+      const data = await fn();
+      login(data.token, data.user);
+      goAfterLogin(data.user);
+    } catch (err) {
+      setError(err?.message || 'No se pudo iniciar sesión');
+      setIsLoading(false);
+    }
+  }
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setError('');
-    setIsLoading(true);
-    try {
-      const data = await api.login(username, password);
-      login(data.token, data.user);
-      navigate('/');
-    } catch (err) {
-      setError(err.message);
-      setIsLoading(false);
-    }
-  }
+    run(() => api.login(username, password));
+  };
 
-  // ── Camino Google: el botón entrega un ID token en un callback JS (sin redirect) ──
-  async function handleGoogle(idToken) {
-    setError('');
-    setIsLoading(true);
-    try {
-      const data = await api.loginGoogle(idToken);
-      login(data.token, data.user);
-      navigate('/');
-    } catch (err) {
-      setError(err.message);
-      setIsLoading(false);
-    }
-  }
+  const handleGoogle = (idToken) => run(() => api.loginGoogle(idToken));
 
-  // ── Camino Entra ID, paso 1: redirigir a Microsoft ──
   async function handleMicrosoftLogin() {
     setError('');
     setIsLoading(true);
@@ -83,102 +95,69 @@ export default function Login() {
     }
   }
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-sm rounded-lg border border-border bg-card p-8 flex flex-col items-center gap-4 text-center">
-        <h2 className="text-xl font-semibold">Cargando…</h2>
-        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-muted border-t-primary" />
-      </div>
-    );
-  }
+  if (isLoading) return <LoadingPage />;
 
   return (
-    <div className="mx-auto w-full max-w-sm rounded-lg border border-border bg-card p-8">
-      <h2 className="text-2xl font-semibold text-center">Iniciar sesión</h2>
-      <hr className="my-5 border-border" />
-      {error && (
-        <div
-          role="alert"
-          className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
-        >
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="u" className="mb-2 block text-sm font-medium">
-            Usuario
-          </label>
-          <input
+    <Card className="mx-auto w-full max-w-sm p-5 max-sm:p-4">
+      <Header />
+      <hr className="mb-2 border-border" />
+      <ErrorBanner error={error} />
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <Field label="Usuario" htmlFor="u">
+          <Input
             id="u"
             type="text"
             required
             autoFocus
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base outline-none transition placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50"
           />
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor="p" className="mb-2 block text-sm font-medium">
-            Contraseña
-          </label>
-          <input
+        <Field label="Contraseña" htmlFor="p">
+          <Input
             id="p"
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base outline-none transition placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50"
           />
-        </div>
+        </Field>
 
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-        >
-          Entrar
-        </button>
-        
+        <Button type="submit" className="w-full">Entrar</Button>
       </form>
 
       {(entraEnabled || googleEnabled) && (
-        <div className="my-5 flex items-center gap-3 text-xs uppercase text-muted-foreground">
+        <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground">
           <span className="h-px flex-1 bg-border" />
           o
           <span className="h-px flex-1 bg-border" />
         </div>
       )}
 
-      {entraEnabled && (
-        <button
-          type="button"
-          onClick={handleMicrosoftLogin}
-          className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-medium transition hover:bg-muted"
-        >
-          Entrar con Microsoft
-        </button>
-      )}
+      <div className="space-y-2">
+        {entraEnabled && (
+          <Button variant="outline" className="w-full" onClick={handleMicrosoftLogin}>
+            Iniciar sesión con Microsoft
+          </Button>
+        )}
 
-      {googleEnabled && <GoogleButton onCredential={handleGoogle} />}
+        {googleEnabled && (
+          <GoogleButton
+            onCredential={handleGoogle}
+            text="signin_with"
+            type="standard"
+            shape="rectangular"
+            logo_alignment="center"
+            size="medium"
+            theme="outline"
+          />
+        )}
+      </div>
 
-      <hr className="my-5 border-border" />
-      <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-        >
-          Cancelar
-      </button>
-
-      <p className="mt-6 text-xs text-muted-foreground">
-        Usuarios de prueba:{' '}
-        <code className="rounded bg-muted px-1 font-mono">admin / admin123</code> ·{' '}
-        <code className="rounded bg-muted px-1 font-mono">demo / demo123</code>
-      </p>
-
-    </div>
+      <Button variant="ghost" className="mt-3 w-full" onClick={() => navigate('/')}>
+        Cancelar
+      </Button>
+    </Card>
   );
 }

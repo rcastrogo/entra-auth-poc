@@ -1,22 +1,21 @@
 services:
   backend:
     build: ./backend
+    # Lee TODAS las variables de .env (centralizado)
+    env_file: .env
+    # Sobrescrituras específicas de este servicio (si las hay)
     environment:
-      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
-      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_ALLOWED_DOMAIN: ${GOOGLE_ALLOWED_DOMAIN:-}
-      APP_JWT_SECRET: ${APP_JWT_SECRET:-dev-only-change-me}
+      # Puedes agregar overrides aquí si lo necesitas
+      # - Dejar vacío en producción, solo para dev si se necesita
     ports:
       - "8000:8000"   # solo para ver /docs (Swagger); el frontend accede por la red interna
 
   frontend:
     build: ./frontend
-    environment:
-      # nginx los inyecta en /config.js al arrancar (window.RUNTIME_CONFIG)
-      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
-      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    # Lee variables de .env para que nginx 40-runtime-config.sh pueda acceder
+    env_file: .env
+    # nginx inyecta en /config.js al arrancar: ENTRA_TENANT_ID, ENTRA_CLIENT_ID, GOOGLE_CLIENT_ID
+    # (ver frontend/40-runtime-config.sh)
     ports:
       - "3000:80"
     depends_on:

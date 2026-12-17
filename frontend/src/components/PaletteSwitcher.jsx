@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { PALETTES, useTheme } from '../theme/theme.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import AuthToggle from './AuthToggle';
+import PaletteDots from './PaletteDots.jsx';
 import { cn } from '../lib/utils';
 
 export default function PaletteSwitcher() {
@@ -85,27 +86,7 @@ export default function PaletteSwitcher() {
               'border border-border bg-card px-3 py-2.5 shadow-lg'
             )}
           >
-            {PALETTES.map((option) => {
-              const isSelected = option.id === palette;
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={isSelected}
-                  aria-label={option.label}
-                  title={option.label}
-                  onClick={() => handleSelectColor(option.id)}
-                  style={{ backgroundColor: option.color }}
-                  className={cn(
-                    'h-6 w-6 cursor-pointer rounded-full border-2 transition duration-150',
-                    'hover:scale-110 border-card',
-                    isSelected && 'scale-110 ring-2 ring-primary'
-                  )}
-                />
-              );
-            })}
+            <PaletteDots itemRole="menuitemradio" onSelect={() => setOpen(false)} />
           </div>
         )}
       </div>
