@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import PaletteSwitcher from './PaletteSwitcher';
-import { useAuth } from '../context/AuthContext';
-import { cn } from '../lib/utils';
-import { Show } from './Show';
-import Logo from './Logo';
+import PaletteSwitcher from '@/components/theme/PaletteSwitcher';
+import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
+import { Show } from '@/components/ui/Show';
+import Logo from '@/components/layout/Logo';
+import HeaderBackground from './HeaderBackground';
 import {
   Home,
   Mail,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 
 import { useSyncExternalStore } from 'react';
-import { getSnapshot, subscribe } from '../services/dialog.service';
+import { getSnapshot, subscribe } from '../../services/dialog.service';
 
 export default function Header() {
   const { user } = useAuth();
@@ -35,10 +36,10 @@ export default function Header() {
 
   return (
     <>
-      <header className="border-b border-border bg-card/60">
+      <header className="border-b border-border bg-background/90 relative">
+        <HeaderBackground />
         <Logo loading={loading} />
       </header>
-
       <nav
         aria-label="Navegación principal"
         className="sticky top-0 z-10 border-b border-border bg-card/95 backdrop-blur"

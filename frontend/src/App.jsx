@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './theme/theme';
-import Background from './components/Background.jsx';
+import Background from './components/layout/Background.jsx';
 import { GuestGuard, AuthGuard, AdminGuard } from './routes/guards';
 
 import PublicLayout from './layouts/PublicLayout';

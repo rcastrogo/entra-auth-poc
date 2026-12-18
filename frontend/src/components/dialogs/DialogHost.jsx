@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Check, CircleHelp, CircleX, Info, TriangleAlert } from 'lucide-react';
-import { Button, Icon, Spinner } from '../ui';
+import { Button, Icon, Spinner } from '@/components/ui/ui';
 import { cn } from '../../lib/utils';
 import { dialogService, getSnapshot, literals, subscribe } from '../../services/dialog.service';
 

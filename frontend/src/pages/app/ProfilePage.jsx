@@ -11,15 +11,15 @@ import {
   ErrorBanner, 
   useToast, 
   fmtDate
-} from '../../components/ui';
-import { useTheme } from '../../theme/theme.jsx';
-import PaletteDots from '../../components/PaletteDots';
-import LinkAccounts from '../../components/LinkAccounts';
-import { MenuTrigger } from '../../components/MenuTrigger';
-import { useAuth } from '../../context/AuthContext';
-import { api } from '../../services/api';
-import { dialogService, literals } from '../../services/dialog.service';
-
+} from '@/components/ui/ui';
+import { useTheme } from '@/theme/theme';
+import PaletteDots from '@/components/theme/PaletteDots';
+import LinkAccounts from '@/components/auth/LinkAccounts';
+import { MenuTrigger } from '@/components/ui/MenuTrigger';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/services/api';
+import { dialogService, literals } from '@/services/dialog.service';
+import { BackgroundFXEffectSelect } from '@/components/layout/BackgroundFX';
 
 const PROVIDERS = {
   entra: 'Microsoft Entra ID',
@@ -180,26 +180,6 @@ export default function ProfilePage() {
 
 
   const testAlerts = () => {
-    // dialogService.showInfo('Esta es una alerta de información', 'Información');
-    // dialogService.showError('Esto es un error', 'Error');
-    // dialogService.showSuccess('Operación exitosa', 'Éxito');
-    // dialogService.showWarning('Esto es una advertencia', 'Advertencia');
-    // dialogService.showLoading(
-    //   <div>
-    //     <LoadingState label="Cargando algo..." className="py-3 flex-col" />
-    //   </div>
-    // );
-    // setTimeout(() => dialogService.close(), 6000);
-
-    // dialogService.showProgressBar('Cargando...', 'Progreso');
-    // setTimeout(() => dialogService.hideProgressBar(), 3000);
-    // dialogService.showLoading(
-    //   <div>
-    //     Cargando algo...
-    //   </div>
-    // );
-    // setTimeout(() => dialogService.close(), 3000);
-
     dialogService.showQuestion('¿Esta es una pregunta?', { 
       title: 'Pregunta',
       onConfirm: () => toast.success('Pregunta confirmada'),
@@ -330,8 +310,8 @@ export default function ProfilePage() {
             <div className="flex items-center justify-between">
               <label htmlFor="theme-mode" className="mr-2">Tema</label>  
               <MenuTrigger items={[
-                { label: 'Claro', value: 'light', icon: <Sun className="size-4" />, action: () => setMode('light') },
-                { label: 'Oscuro', value: 'dark', icon:  <Moon className="size-4" />, action: () => setMode('dark') }
+                { label: 'Claro', value: 'light', selected: mode === 'light', icon: <Sun className="size-4" />, action: () => setMode('light') },
+                { label: 'Oscuro', value: 'dark', selected: mode === 'dark', icon:  <Moon className="size-4" />, action: () => setMode('dark') }
               ]}>
                 <Button type="button" variant="outline" className="">
                   <span className="inline-flex items-center gap-2">
@@ -352,6 +332,11 @@ export default function ProfilePage() {
             <div className="flex items-center justify-between">
               Mostrar fondo
               <Switch label="Mostrar fondo" checked={showBackground} onChange={setShowBackground} />
+            </div>
+
+            <div className="flex items-center justify-between">
+              Efecto de fondo
+              <BackgroundFXEffectSelect className="justify-end" />
             </div>
 
             <div className="flex items-center justify-between">

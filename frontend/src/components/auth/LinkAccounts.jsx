@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useMsal } from '@azure/msal-react';
-import { loginRequest, entraEnabled, googleEnabled } from '../authConfig';
-import GoogleButton from '../components/GoogleButton';
-import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
-import { Button, Card, SectionHeader, useToast } from '../components/ui';
+import { loginRequest, entraEnabled, googleEnabled } from '@/authConfig';
+import GoogleButton from './GoogleButton';
+import { api } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+import { Button, SectionHeader, useToast } from '@/components/ui/ui';
 
 export default function LinkAccounts({ onLinked = () => {} }) {
   const { user } = useAuth();

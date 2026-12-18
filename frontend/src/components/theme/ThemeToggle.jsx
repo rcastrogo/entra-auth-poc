@@ -1,5 +1,5 @@
-import { useTheme } from '../theme/theme.jsx';
-import { cn } from '../lib/utils';
+import { useTheme } from '@/theme/theme';
+import { cn } from '@/lib/utils.js';
 import { Sun, Moon } from 'lucide-react';
 
 export default function ThemeToggle({ className }) {

@@ -24,7 +24,7 @@ export function ThemeProvider({ children }) {
   const [palette, setPaletteState] = useState(() => read('theme-palette', 'violet'));
   const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
   const [showBackground, setShowBackgroundState] = useState(
-    () => read('theme-background', 'true') === 'true'
+    () => read('theme-background', '') === 'true'
   );
 
 

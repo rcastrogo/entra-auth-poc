@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Icon, Card, Button, Badge, EmptyState, LoadingState, ErrorBanner,
   Field, Input, Select, Switch, Checkbox, Modal, ConfirmDialog, useToast, th, td, fmtDate
-} from '../../components/ui';
+} from '@/components/ui/ui';
 import { api } from '../../services/api';
 
 const PAGE_SIZE = 5;

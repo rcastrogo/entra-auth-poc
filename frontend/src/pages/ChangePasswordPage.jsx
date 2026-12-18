@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, ErrorBanner, Field, Input, useToast } from '../components/ui';
+import { Button, Card, ErrorBanner, Field, Input, useToast } from '@/components/ui/ui';
 
 export default function ChangePasswordPage() {
   const { user, login, logout } = useAuth();

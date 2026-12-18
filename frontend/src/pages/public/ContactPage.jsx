@@ -1,7 +1,7 @@
 import {
   Icon, Card, Button, SectionHeader, Badge, EmptyState, LoadingState, ErrorBanner,
   Field, Input, Textarea, Select, Switch, Checkbox, Modal, ConfirmDialog, useToast
-} from '../../components/ui';
+} from '@/components/ui/ui';
 
 export default function ContactPage() {
   return (

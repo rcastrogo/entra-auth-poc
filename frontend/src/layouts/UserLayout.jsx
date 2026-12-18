@@ -1,6 +1,6 @@
-import RouteOutlet from '../components/RouteOutlet';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import RouteOutlet from './RouteOutlet';
+import Header from '../components/layout/Header';
+import Footer from '../components/layout/Footer';
 
 export default function UserLayout() {
   return (

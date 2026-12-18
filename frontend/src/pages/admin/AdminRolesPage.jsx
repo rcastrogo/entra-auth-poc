@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Icon, Card, Button, Badge, EmptyState, LoadingState, ErrorBanner,
   Field, Input, Textarea, Modal, ConfirmDialog, useToast, th, td
-} from '../../components/ui';
+} from '../../components/ui/ui';
 import { api } from '../../services/api';
 
 const EMPTY_FORM = { code: '', name: '', description: '' };

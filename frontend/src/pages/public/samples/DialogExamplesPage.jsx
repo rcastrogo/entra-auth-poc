@@ -1,4 +1,4 @@
-import { Button, Card, SectionHeader, useToast } from '../../../components/ui';
+import { Button, Card, SectionHeader, useToast } from '@/components/ui/ui';
 import { dialogService, literals } from '../../../services/dialog.service';
 
 const SIZES = ['sm', 'md', 'lg', 'xl', 'fullscreen'];

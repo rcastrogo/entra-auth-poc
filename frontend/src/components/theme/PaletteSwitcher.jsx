@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { PALETTES, useTheme } from '../theme/theme.jsx';
-import ThemeToggle from './ThemeToggle.jsx';
-import AuthToggle from './AuthToggle';
-import PaletteDots from './PaletteDots.jsx';
-import { cn } from '../lib/utils';
+import { PALETTES, useTheme } from '@/theme/theme';
+import AuthToggle from '@/components/auth/AuthToggle';
+import ThemeToggle from './ThemeToggle';
+import PaletteDots from './PaletteDots';
+import { cn } from '@/lib/utils';
 
 export default function PaletteSwitcher() {
   const { palette, setPalette } = useTheme();

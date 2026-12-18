@@ -11,8 +11,9 @@ import {
   ExternalLink,
   ChevronDown,
   LoaderCircle,
+  Check,
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn } from '@/lib/utils';
 
 // ==============================================================
 // Iconos
@@ -30,11 +31,14 @@ const ICONS = {
   link: ExternalLink,
   clear: Trash2,
   expand: ChevronDown,
+  check: Check,
+  none: 'none'
 };
 
 export function Icon({ name, className }) {
   const LucideIcon = ICONS[name];
   if (!LucideIcon) return null;
+  if (LucideIcon === 'none') return <div className={cn('size-4', className)} />;
   return <LucideIcon className={cn('size-4 shrink-0', className)} aria-hidden="true" />;
 }
 

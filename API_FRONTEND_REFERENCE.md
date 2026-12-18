@@ -278,7 +278,7 @@ export async function createUserWithRole(username, email, roleName) {
 ```javascript
 import { useCallback } from 'react';
 import { api } from '@/services/api';
-import { useToast } from '@/components/ui';
+import { useToast } from '@/components/ui/ui';
 
 export function LinkAccountComponent({ userId, provider }) {
   const toast = useToast();

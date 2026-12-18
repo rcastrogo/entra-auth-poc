@@ -1,4 +1,4 @@
-import RouteOutlet from '../components/RouteOutlet';
+import RouteOutlet from './RouteOutlet';
 
 export default function LoginLayout() {
   return (

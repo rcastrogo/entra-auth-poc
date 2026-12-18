@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import RouteOutlet from '../components/RouteOutlet';
-import Header from '../components/Header';
+import RouteOutlet from './RouteOutlet';
+import Header from '../components/layout/Header';
 import {User, Settings, FileText,  Rows2, BarChart} from 'lucide-react';
 import { cn } from '../lib/utils';
 

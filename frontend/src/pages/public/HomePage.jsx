@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { Package, Info, Sparkles, Zap } from 'lucide-react';
-import { Show } from '../../components/Show';
+import { Show } from '@/components/ui/Show';
 
 const PROVIDERS = { 
   entra: 'Microsoft Entra ID', 

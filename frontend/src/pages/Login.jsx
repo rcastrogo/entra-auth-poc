@@ -2,12 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMsal } from '@azure/msal-react';
 import { Zap } from 'lucide-react';
-import { loginRequest, entraEnabled, googleEnabled } from '../authConfig';
-import GoogleButton from '../components/GoogleButton';
-import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { loginRequest, entraEnabled, googleEnabled } from '@/authConfig';
+import GoogleButton from '@/components/auth/GoogleButton';
+import { api } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 import { LoadingPage } from './LoadingPage';
-import { Card, Button, Field, Input, ErrorBanner } from '../components/ui';
+import { Card, Button, Field, Input, ErrorBanner } from '@/components/ui/ui';
 
 function Header() {
   return (

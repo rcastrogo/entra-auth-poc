@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { cn } from '../lib/utils';
+import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
 import { LogIn, LogOut } from 'lucide-react';
 
 export default function AuthToggle({ className }) {

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { cn } from '../lib/utils';
-import { Icon, Button } from './ui';
+import { cn } from '@/lib/utils';
+import { Icon} from './ui';
 import { FloatingPortal } from './FloatingPortal';
 
 /**
@@ -29,7 +29,15 @@ const MENU_KEYS = ['Tab', 'ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Ho
 const stop = (e) => e.stopPropagation(); // los eventos de un portal burbujean al padre en React
 
 /* ---------- Popover ---------- */
-function Popover({ anchor, onDismiss, onClose, children }) {
+function Popover({
+  anchor,
+  placement = 'right-end',
+  offset = 4,
+  className,
+  onDismiss,
+  onClose,
+  children,
+}) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -65,17 +73,20 @@ function Popover({ anchor, onDismiss, onClose, children }) {
     }
   };
 
-  return (
+return (
     <FloatingPortal
       anchor={anchor}
-      placement="right-start"
-      offset={4}
+      placement={placement}
+      offset={offset}
       onDismiss={onDismiss}
       innerRef={ref}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onClick={stop}
-      className="min-w-56 max-w-sm rounded-xl border bg-background/90 p-4 text-card-foreground shadow-xl outline-none"
+      className={cn(
+        'min-w-56 max-w-sm rounded-xl border bg-background/90 p-4 text-card-foreground shadow-xl outline-none',
+        className,
+      )}
     >
       {children}
     </FloatingPortal>
@@ -168,7 +179,7 @@ function Menu({ items, anchor, depth = 0, placement, offset, onDismiss, onClose,
       role="menu"
       onKeyDown={onKeyDown}
       onClick={stop}
-      className="min-w-44 rounded-lg border bg-background/90 p-1 text-card-foreground shadow-xl"
+      className="min-w-44 rounded-lg border bg-background/90 p-1 text-card-foreground shadow-xl space-y-0.5"
     >
       {items.map((item, i) => {
         const hasChild = !!(item.children?.length || item.popover);
@@ -185,9 +196,11 @@ function Menu({ items, anchor, depth = 0, placement, offset, onDismiss, onClose,
               aria-expanded={hasChild ? child?.item === item : undefined}
               onClick={(e) => onItemClick(item, e.currentTarget)}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm',
+                'flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm',
                 'hover:bg-muted focus-visible:bg-muted focus-visible:outline-none',
                 'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
+                'text-ellipsis overflow-hidden whitespace-nowrap',
+                item.selected && 'bg-muted'
               )}
             >
               {item.icon && typeof item.icon === 'string' ? <Icon name={item.icon} /> : item.icon }
@@ -213,7 +226,7 @@ export function MenuTrigger({ items = [], children, placement, className }) {
 
   const close = () => {
     setOpen(false);
-    anchor?.querySelector(FOCUSABLE)?.focus(); // devolver el foco al trigger
+    anchor?.querySelector(FOCUSABLE)?.focus();
   };
 
   return (

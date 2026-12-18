@@ -1,5 +1,5 @@
-import { PALETTES, useTheme } from '../theme/theme.jsx';
-import { cn } from '../lib/utils';
+import { PALETTES, useTheme } from '@/theme/theme.jsx';
+import { cn } from '@/lib/utils.js';
 
 export default function PaletteDots({ itemRole = 'radio', onSelect }) {
   const { palette, setPalette } = useTheme();
