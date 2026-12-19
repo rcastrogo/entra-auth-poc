@@ -157,6 +157,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --opa-global: .8
 }
 
 :root {
@@ -167,7 +169,7 @@
 
   --background: white;
   --foreground: oklch(0.2 var(--chroma-neutral) var(--hue-neutral));
-  --card: rgb(255,255,255,.8);
+  --card: rgb(255,255,255,var(--opa-global));
   --card-foreground: oklch(0.2 var(--chroma-neutral) var(--hue-neutral));
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 var(--chroma-neutral) var(--hue-neutral));
@@ -204,7 +206,7 @@
 
   --background: black;
   --foreground: oklch(0.98 calc(var(--chroma-neutral) / 6) var(--hue-neutral));
-  --card: oklch(0.21 var(--chroma-neutral) var(--hue-neutral) / .8);
+  --card: oklch(0.21 var(--chroma-neutral) var(--hue-neutral) / var(--opa-global));
   --card-foreground: oklch(0.98 calc(var(--chroma-neutral) / 6) var(--hue-neutral));
   --popover: oklch(0.21 var(--chroma-neutral) var(--hue-neutral));
   --popover-foreground: oklch(0.98 calc(var(--chroma-neutral) / 6) var(--hue-neutral));
@@ -311,5 +313,5 @@
 .bg-muted,
 .bg-accent,
 .bg-input {
-  opacity: 0.8;
+  opacity: 1;
 }

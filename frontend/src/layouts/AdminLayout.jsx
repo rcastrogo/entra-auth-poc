@@ -48,6 +48,18 @@ export default function AdminLayout() {
             <FileText className="inline mr-2 size-4 align-text-bottom" />
             UI.js
           </NavLink>
+          <NavLink to="/admin/popover-example" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            Popover
+          </NavLink>
+          <NavLink to="/admin/menu-example" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            Menús
+          </NavLink>
+          <NavLink to="/admin/table-example" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            Tablas
+          </NavLink>
         </aside>
         <main className="flex-1 p-4">
           <RouteOutlet />

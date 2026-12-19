@@ -28,8 +28,8 @@ export default function Logo({ loading }) {
           <span
             aria-hidden="true"
             className={cn(
-                'mt-px block h-px w-full origin-center rounded-full bg-primary/20',
-                {'motion-safe:animate-[logo-pulse-x_1.6s_ease-in-out_infinite]': loading > 0}
+                'mt-px block h-0.5 w-full origin-center rounded-full bg-primary/20',
+                {'bg-primary/80 motion-safe:animate-[logo-pulse-x_1.6s_ease-in-out_infinite]': loading > 0}
             )}
           />
         </h1>

@@ -8,18 +8,21 @@ import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
 import { LoadingPage } from './LoadingPage';
 import { Card, Button, Field, Input, ErrorBanner } from '@/components/ui/ui';
+import HeaderBackground  from '@/components/layout/HeaderBackground';
 
 function Header() {
   return (
-    <div className="mb-4 flex flex-col items-center text-center">
-      <span className="relative mb-2 grid size-10 place-items-center">
+    <div className="mb-2 flex flex-col items-center text-center relative bg-background/40 border border-border py-2 rounded-3xl">
+      
+      <span className="relative grid size-10 place-items-center">
         <span className="absolute inset-0 rounded-full bg-primary/40 motion-safe:animate-ping [animation-duration:2.5s]" />
         <span className="relative grid size-10 place-items-center rounded-full bg-primary/80 text-background">
           <Zap className="size- motion-safe:animate-pulse" fill="currentColor" aria-hidden="true" />
         </span>
       </span>
       <h1 className="text-4xl font-bold leading-tight tracking-tight">Aceleradores</h1>
-      <p className="mt-1 text-xs text-muted-foreground">Inicia sesión para continuar.</p>
+      <p className="mb-1 text-xs text-muted-foreground">Inicia sesión para continuar.</p>
+      <HeaderBackground className="rounded-3xl" />
     </div>
   );
 }
@@ -98,7 +101,7 @@ export default function Login() {
   if (isLoading) return <LoadingPage />;
 
   return (
-    <Card className="mx-auto w-full max-w-sm p-5 max-sm:p-4">
+    <Card className="mx-auto w-full p-5 max-w-[360px]">
       <Header />
       <hr className="mb-2 border-border" />
       <ErrorBanner error={error} />

@@ -5,14 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Entra ID + Login local · POC</title>
     <script>
+      // Aplica el tema antes del primer pintado para evitar parpadeos.
+      // Debe usar la misma clave y valores por defecto que src/settings/
+      // (settingsStorage.js y uiSettings.js).
       (function () {
         try {
-          var mode = localStorage.getItem('theme-mode') || 'system';
-          var palette = localStorage.getItem('theme-palette') || 'violet';
+          var raw = localStorage.getItem('ui-settings');
+          var saved = raw ? (JSON.parse(raw) || {}).settings || {} : null;
+          var theme = (saved && saved.theme) || {};
+          var layout = (saved && saved.layout) || {};
+          if (!saved) {
+            // Claves antiguas que todavía no se han migrado.
+            theme = { mode: localStorage.getItem('theme-mode'), palette: localStorage.getItem('theme-palette') };
+            layout = { surfaceOpacity: localStorage.getItem('ui-opa-global') };
+          }
+          var mode = theme.mode || 'system';
+          var palette = theme.palette || 'violet';
           var dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var opacity = parseFloat(layout.surfaceOpacity);
           var el = document.documentElement;
           el.classList.toggle('dark', dark);
           if (palette !== 'violet') el.setAttribute('data-theme', palette);
+          if (opacity >= 0 && opacity <= 1) el.style.setProperty('--opa-global', String(opacity));
         } catch (e) {}
       })();
     </script>

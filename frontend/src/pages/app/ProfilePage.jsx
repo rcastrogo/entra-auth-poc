@@ -13,13 +13,15 @@ import {
   fmtDate
 } from '@/components/ui/ui';
 import { useTheme } from '@/theme/theme';
+import { useUiSetting } from '@/settings/uiSettingsStore';
 import PaletteDots from '@/components/theme/PaletteDots';
 import LinkAccounts from '@/components/auth/LinkAccounts';
 import { MenuTrigger } from '@/components/ui/MenuTrigger';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/services/api';
 import { dialogService, literals } from '@/services/dialog.service';
-import { BackgroundFXEffectSelect } from '@/components/layout/BackgroundFX';
+import { useBackgroundEffect } from '@/components/layout/BackgroundFX';
+import { BackgroundFxSettings } from '@/components/settings/BackgroundFxSettings';
 
 const PROVIDERS = {
   entra: 'Microsoft Entra ID',
@@ -31,7 +33,8 @@ export default function ProfilePage() {
 
   const toast = useToast();  
   const { user } = useAuth();
-  const { mode, setMode, showBackground, setShowBackground } = useTheme();  
+  const { mode, setMode, showBackground, setShowBackground, showHeaderBackground, setShowHeaderBackground } = useTheme();  
+  const [backgroundEffect] = useBackgroundEffect();
   const [profile, setProfile] = useState({ name: '', email: '' });
   const [account, setAccount] = useState(null);
   const [identities, setIdentities] = useState([]); 
@@ -304,7 +307,7 @@ export default function ProfilePage() {
         )}
 
         <Card>
-          <SectionHeader title="Preferencias" />
+          <SectionHeader title="Preferencias visuales" />
           <div className="space-y-4 text-sm font-medium">
 
             <div className="flex items-center justify-between">
@@ -335,10 +338,22 @@ export default function ProfilePage() {
             </div>
 
             <div className="flex items-center justify-between">
-              Efecto de fondo
-              <BackgroundFXEffectSelect className="justify-end" />
+              Mostrar fondo de cabecera
+              <Switch label="Mostrar fondo de cabecera" checked={showHeaderBackground} onChange={setShowHeaderBackground} />
             </div>
 
+            <div>
+              <GlobalOpacitySlider className="w-full" />
+            </div>
+
+          </div>
+        </Card>
+
+        {showBackground && <BackgroundFxSettings />}
+
+        <Card>
+          <SectionHeader title="Otras preferencias" />
+          <div className="space-y-4 text-sm font-medium">
             <div className="flex items-center justify-between">
               Notificaciones por email
               <Switch label="Notificaciones por email" checked={false} disabled />
@@ -347,12 +362,44 @@ export default function ProfilePage() {
               Mantener sesión activa
               <Switch label="Mantener sesión activa" checked={false} disabled />
             </div>
-
           </div>
         </Card>
       
       </div>
 
+    </div>
+  );
+}
+
+
+export function GlobalOpacitySlider({ className }) {
+  const [opacity, setOpacity] = useUiSetting('layout.surfaceOpacity');
+
+  const transparency = Math.round((1 - opacity) * 100) / 100;
+
+  return (
+    <div className={className}>
+      <div className="mb-2 flex flex-row items-center justify-between gap-4 text-sm">
+        <label htmlFor="opa-global-slider" className="font-medium">
+          Transparencia de la interfaz
+        </label>
+        <span className="tabular-nums text-muted-foreground">
+          {Math.round(transparency * 100)}%
+        </span>
+      </div>
+      <input
+        id="opa-global-slider"
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={transparency}
+        onChange={(e) => {
+          const nextTransparency = Number(e.target.value);
+          setOpacity(Math.round((1 - nextTransparency) * 100) / 100);
+        }}
+        className="h-2 w-full cursor-pointer accent-primary"
+      />
     </div>
   );
 }

@@ -34,6 +34,9 @@ const AdminLogsPage = lazy(() => import('./pages/admin/AdminLogsPage'));
 
 const DialogExamplesPage = lazy(() => import('./pages/public/samples/DialogExamplesPage'));
 const UIExamplePage = lazy(() => import('./pages/public/samples/UIExamplePage'));
+const PopoverExamplePage = lazy(() => import('./pages/public/samples/PopoverExamplesPage'));
+const MenuExamplePage = lazy(() => import('./pages/public/samples/MenuExamplesPage'));
+const UsersTablePage = lazy(() => import('./pages/public/samples/UsersTableExamplePage'));
 
 function AppRoutes() {
   return (
@@ -77,6 +80,9 @@ function AppRoutes() {
               <Route path="logs" element={<AdminLogsPage />} />
               <Route path="dialog-examples" element={<DialogExamplesPage />} />
               <Route path="ui-example" element={<UIExamplePage />} />
+              <Route path="popover-example" element={<PopoverExamplePage />} />
+              <Route path="menu-example" element={<MenuExamplePage />} />
+              <Route path="table-example" element={<UsersTablePage />} />
             </Route>
           </Route>
         </Route>

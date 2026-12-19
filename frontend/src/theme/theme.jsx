@@ -1,33 +1,20 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { PALETTES } from '@/settings/uiSettings';
+import { useUiSetting } from '@/settings/uiSettingsStore';
 
-export const PALETTES = [
-  { id: 'violet', label: 'Violeta', color: '#a855f7' },
-  { id: 'red', label: 'Rojo', color: '#ef4444' },
-  { id: 'blue', label: 'Azul', color: '#3b82f6' },
-  { id: 'green', label: 'Verde', color: '#22c55e' },
-  { id: 'gray', label: 'Gris', color: '#6b7280' },
-  { id: 'yellow', label: 'Ámbar', color: '#eab308' },
-  { id: 'summer', label: 'Summer', color: '#f97316' },
-  { id: 'winter', label: 'Winter', color: '#06b6d4' },
-];
-
-
+export { PALETTES };
 
 const ThemeContext = createContext(null);
 
-const read = (key, fallback) => {
-  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
-};
-
+// Envoltorio sobre el store de preferencias (src/settings): expone la misma API
+// de siempre y aplica al documento los valores que dependen del tema.
 export function ThemeProvider({ children }) {
-  const [mode, setModeState] = useState(() => read('theme-mode', 'system'));
-  const [palette, setPaletteState] = useState(() => read('theme-palette', 'violet'));
+  const [mode, setMode] = useUiSetting('theme.mode');
+  const [palette, setPalette] = useUiSetting('theme.palette');
+  const [showBackground, setShowBackground] = useUiSetting('layout.showBackground');
+  const [showHeaderBackground, setShowHeaderBackground] = useUiSetting('layout.showHeaderBackground');
+  const [surfaceOpacity] = useUiSetting('layout.surfaceOpacity');
   const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
-  const [showBackground, setShowBackgroundState] = useState(
-    () => read('theme-background', '') === 'true'
-  );
-
-
 
   const isDark = mode === 'dark' || (mode === 'system' && systemDark);
 
@@ -45,25 +32,20 @@ export function ThemeProvider({ children }) {
     else el.setAttribute('data-theme', palette);
   }, [isDark, palette]);
 
-  const setMode = useCallback((m) => {
-    setModeState(m);
-    try { localStorage.setItem('theme-mode', m); } catch {}
-  }, []);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--opa-global', String(surfaceOpacity));
+  }, [surfaceOpacity]);
 
-  const setPalette = useCallback((p) => {
-    setPaletteState(p);
-    try { localStorage.setItem('theme-palette', p); } catch {}
-  }, []);
-
-  const setShowBackground = useCallback((value) => {
-    setShowBackgroundState(value);
-    try { localStorage.setItem('theme-background', String(value)); } catch {}
-  }, []); 
-
-  const toggleMode = useCallback(() => setMode(isDark ? 'light' : 'dark'), [isDark, setMode]);
+  const toggleMode = () => setMode(isDark ? 'light' : 'dark');
 
   return (
-    <ThemeContext.Provider value={{ mode, setMode, isDark, toggleMode, palette, setPalette, showBackground, setShowBackground }}>
+    <ThemeContext.Provider value={{
+      mode, setMode,
+      isDark, toggleMode,
+      palette, setPalette,
+      showBackground, setShowBackground,
+      showHeaderBackground, setShowHeaderBackground,
+    }}>
       {children}
     </ThemeContext.Provider>
   );

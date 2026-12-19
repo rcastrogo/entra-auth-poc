@@ -10,6 +10,8 @@ import {
   X,
   ExternalLink,
   ChevronDown,
+  ChevronRight,
+  MoreHorizontal,
   LoaderCircle,
   Check,
 } from 'lucide-react';
@@ -31,6 +33,8 @@ const ICONS = {
   link: ExternalLink,
   clear: Trash2,
   expand: ChevronDown,
+  'chevron-right': ChevronRight,
+  'more-horizontal': MoreHorizontal,
   check: Check,
   none: 'none'
 };
