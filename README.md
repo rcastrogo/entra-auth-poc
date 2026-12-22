@@ -23,6 +23,21 @@ docker compose up --build
 
 Sin variables de Entra el login usuario/contraseña funciona igual y el botón de Microsoft no aparece.
 
+## Publicar el frontend con GitHub Pages
+
+El workflow `.github/workflows/deploy-pages.yml` compila `frontend/` y publica el sitio al hacer push a `main`. También comprueba la compilación en pull requests. Para activarlo:
+
+1. En **Settings → Pages**, selecciona **GitHub Actions** como fuente de publicación.
+2. En **Settings → Secrets and variables → Actions → Variables**, crea las variables necesarias:
+   - `VITE_API_BASE_URL`: URL HTTPS del backend publicado, sin `/` al final (por ejemplo, `https://api.ejemplo.com`). Es necesaria para que funcionen el login y las llamadas a la API.
+   - `VITE_MICROSOFT_CLIENT_ID` y `VITE_MICROSOFT_TENANT_ID`: opcionales; configúralas para habilitar el login con Entra.
+   - `VITE_GOOGLE_CLIENT_ID`: opcional; configúrala para habilitar Google.
+3. Configura el backend para permitir el origen `https://rcastrogo.github.io` en `CORS_ORIGINS` (no incluyas `/entra-auth-poc`). El backend no se publica en Pages y debe desplegarse por separado.
+4. Si habilitas Entra, registra `https://rcastrogo.github.io/entra-auth-poc/login` como URI de redirección de tipo **Single-page application** en Azure.
+5. Después de guardar las variables, ejecuta el workflow manualmente desde **Actions** o haz un nuevo push a `main`.
+
+La URL del sitio será `https://rcastrogo.github.io/entra-auth-poc/`. El workflow configura el prefijo del proyecto, el fallback para rutas internas de React y la URI de retorno de Entra.
+
 ## Cómo funciona
 
 ```

@@ -1,6 +1,8 @@
 import { dialogService } from './dialog.service';
 import PubSub from '@/lib/pubsub';
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 const request = (() => {
   
   const loginUrls = [
@@ -13,7 +15,7 @@ const request = (() => {
   return async function request(url, options = {}) {
     const token = localStorage.getItem('token');
     dialogService.showProgressBar();
-    const res = await fetch(`/api${url}`, {
+    const res = await fetch(`${apiBaseUrl}/api${url}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',

@@ -18,6 +18,7 @@ import time
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 from pydantic import BaseModel
@@ -45,6 +46,14 @@ jwks_client = PyJWKClient(JWKS_URL) if ENTRA_ENABLED else None  # cachea las cla
 google_jwks_client = PyJWKClient(GOOGLE_JWKS_URL) if GOOGLE_ENABLED else None
 
 app = FastAPI(title="Entra ID + local auth POC")
+cors_origins = [origin.strip() for origin in os.environ.get("CORS_ORIGINS", "").split(",") if origin.strip()]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 bearer = HTTPBearer(auto_error=False)
 
 

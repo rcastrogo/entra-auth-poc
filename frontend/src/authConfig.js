@@ -16,7 +16,7 @@ export const msalConfig = {
     authority: `https://login.microsoftonline.com/${tenantId || 'common'}`,
     // Volvemos a /login, donde se procesa la respuesta.
     // Debe estar registrada TAL CUAL en Azure (plataforma "Single-page application").
-    redirectUri: `${window.location.origin}/login`,
+    redirectUri: `${window.location.origin}${import.meta.env.BASE_URL}login`,
     navigateToLoginRequestUrl: false,
   },
 };
