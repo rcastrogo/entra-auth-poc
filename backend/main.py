@@ -6,9 +6,9 @@ El resto de la API solo conoce ese JWT; no sabe si el usuario vino de Entra o no
 
   POST /api/auth/login      {username, password}  -> {token, user}
   POST /api/auth/microsoft  {idToken}             -> {token, user}
-  POST /api/auth/google     {idToken}             -> {token, user}
+  POST /api/auth/google     {idToken}              -> {token, user}
   GET  /api/auth/me         (Bearer)              -> user
-  GET  /api/admin/ping      (Bearer, rol admin)   -> demo de autorización por rol
+  GET  /api/admin/ping      (Bearer, rol admin)    -> demo de autorización por rol
 """
 import hashlib
 import hmac
@@ -18,6 +18,7 @@ import time
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 from pydantic import BaseModel
@@ -45,6 +46,14 @@ jwks_client = PyJWKClient(JWKS_URL) if ENTRA_ENABLED else None  # cachea las cla
 google_jwks_client = PyJWKClient(GOOGLE_JWKS_URL) if GOOGLE_ENABLED else None
 
 app = FastAPI(title="Entra ID + local auth POC")
+cors_origins = [origin.strip() for origin in os.environ.get("CORS_ORIGINS", "").split(",") if origin.strip()]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -165,7 +174,7 @@ def login_microsoft(body: MicrosoftIn):
     user = get_or_create_user(f"entra:{claims['oid']}", claims.get("preferred_username", ""),
                               claims.get("name", ""), "entra")
 
-    # 3) Emitir NUESTRO token, igual que en el login local
+    # 3) Emitir NUESTRO token de sesión, igual en el login local
     return {"token": issue_token(user), "user": public_user(user)}
 
 
@@ -195,7 +204,7 @@ def login_google(body: GoogleIn):
     if GOOGLE_ALLOWED_DOMAIN and claims.get("hd") != GOOGLE_ALLOWED_DOMAIN:
         raise HTTPException(403, "Dominio de Google no permitido")
 
-    # 3) Identificar por 'sub' (inmutable), NO por email; y emitir NUESTRO token
+    # 3) Identificar por 'sub' (inmutable), NO por email; y emitir nuestro JWT
     user = get_or_create_user(f"google:{claims['sub']}", claims.get("email", ""),
                               claims.get("name", ""), "google")
     return {"token": issue_token(user), "user": public_user(user)}

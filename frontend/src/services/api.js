@@ -1,5 +1,7 @@
 import { dialogService } from './dialog.service';
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 const request = (() => {
   
   const loginUrls = [
@@ -12,7 +14,7 @@ const request = (() => {
   return async function request(url, options = {}) {
     const token = localStorage.getItem('token');
     dialogService.showProgressBar();
-    const res = await fetch(`/api${url}`, {
+    const res = await fetch(`${apiBaseUrl}/api${url}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -54,8 +56,7 @@ export const api = {
   getMe: () => request('/auth/me'),
   changePassword: (currentPassword, newPassword) =>
     request('/auth/change-password', {
-      method: 'POST',
-      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      method: 'POST', body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
     }
   ),
 
