@@ -56,7 +56,8 @@ export const api = {
   getMe: () => request('/auth/me'),
   changePassword: (currentPassword, newPassword) =>
     request('/auth/change-password', {
-      method: 'POST', body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      method: 'POST',
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
     }
   ),
 

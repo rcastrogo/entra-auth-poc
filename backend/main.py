@@ -2,11 +2,11 @@
 POC: login local (usuario/contraseña) + Microsoft Entra ID + Google.
 
 Idea clave: AMBOS caminos terminan igual -> el backend emite SU PROPIO JWT.
-El resto de la API solo conoce ese JWT; no sabe si el usuario vino de Entra o no.
+El resto de la API solo conoce ese token; no sabe si el usuario vino de Entra o no.
 
   POST /api/auth/login      {username, password}  -> {token, user}
   POST /api/auth/microsoft  {idToken}             -> {token, user}
-  POST /api/auth/google     {idToken}              -> {token, user}
+  POST /api/auth/google     {idToken}             -> {token, user}
   GET  /api/auth/me         (Bearer)              -> user
   GET  /api/admin/ping      (Bearer, rol admin)    -> demo de autorización por rol
 """
@@ -174,7 +174,7 @@ def login_microsoft(body: MicrosoftIn):
     user = get_or_create_user(f"entra:{claims['oid']}", claims.get("preferred_username", ""),
                               claims.get("name", ""), "entra")
 
-    # 3) Emitir NUESTRO token de sesión, igual en el login local
+    # 3) Emitir NUESTRO JWT de sesión, igual en el login local
     return {"token": issue_token(user), "user": public_user(user)}
 
 
@@ -204,7 +204,7 @@ def login_google(body: GoogleIn):
     if GOOGLE_ALLOWED_DOMAIN and claims.get("hd") != GOOGLE_ALLOWED_DOMAIN:
         raise HTTPException(403, "Dominio de Google no permitido")
 
-    # 3) Identificar por 'sub' (inmutable), NO por email; y emitir nuestro JWT
+    # 3) Identificar por 'sub' (inmutable), NO por email; y emitir su JWT
     user = get_or_create_user(f"google:{claims['sub']}", claims.get("email", ""),
                               claims.get("name", ""), "google")
     return {"token": issue_token(user), "user": public_user(user)}
