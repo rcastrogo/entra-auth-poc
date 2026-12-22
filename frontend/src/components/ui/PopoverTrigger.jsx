@@ -184,7 +184,7 @@ export function PopoverTrigger({
           onMouseEnter={useHover ? clearTimer : undefined}
           onMouseLeave={useHover ? onTriggerLeave : undefined}
           className={cn(
-            'min-w-56 max-w-sm rounded-xl border bg-background/90 p-4 text-card-foreground shadow-xl outline-none',
+            'min-w-56 max-w-sm rounded-xl border bg-background/95 p-4 text-card-foreground shadow-xl outline-none',
             className,
           )}
         >

@@ -1,8 +1,16 @@
 
+import pubSub from '@/lib/pubsub';
+
 export const literals = {
   closeAccept: ['Cerrar', 'Aceptar'],
   noYes: ['No', 'Sí'],
   cancelYes: ['Cancelar', 'Sí'],
+  cancelContinue: ['Cancelar', 'Continuar'],
+  cancelDelete: ['Cancelar', 'Eliminar'],
+  cancelUpdate: ['Cancelar', 'Actualizar'],
+  cancelSave: ['Cancelar', 'Guardar'],
+  cancelCreate: ['Cancelar', 'Crear']
+  
 };
 
 let state = { stack: [], loading: 0 };
@@ -24,6 +32,7 @@ const top = () => state.stack[state.stack.length - 1];
 const refresh = () => setState({ stack: [...state.stack] });
 
 function show(options) {
+  if(nextId === 0) pubSub.subscribe('auth:expired', () => dialogService.forceClose());
   const entry = {
     id: ++nextId,
     options,
@@ -149,6 +158,7 @@ export const dialogService = {
         icon: 'question',
         showFooter: true,
         showConfirmButton: true,
+        confirmButtonVariant: 'destructive',
         onConfirm: () => resolve(true),
         onCancel: () => resolve(false),
         // Escape y clic fuera también resuelven la promesa

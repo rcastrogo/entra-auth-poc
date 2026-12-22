@@ -16,7 +16,7 @@ import { readStorage, writeStorage } from './table.utils';
 const EMPTY = [];
 const PAGE_SIZES = [5, 10, 25, 50, 100];
 const menuItem =
-  'flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40';
+  'flex w-full items-center gap-2 rounded px-3 py-1 text-left text-sm transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40';
 const menuTitle = 'px-3 pb-0.5 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground';
 
 function ActionIcon({ icon }) {
@@ -64,7 +64,7 @@ export function DataTable({
   loading = false,
   pageSize: pageSizeProp,        // número, o 'none' para no paginar
   resizeColumns = false,
-  confirmDelete = true,
+  confirmDelete = false,
   className,
   // visibilidad
   hideRowSelection = false,
@@ -253,7 +253,7 @@ export function DataTable({
       await onDelete?.([...selected]);
       setSelected(new Set());
     } catch (err) {
-      console.error(err); // el padre decide cómo notificar el error
+      console.error(err);
     } finally {
       setDeleting(false);
       setDeleteOpen(false);
@@ -326,7 +326,11 @@ export function DataTable({
     }
   } else if (pageRows.length === 0) {
     bodyRows.push(
-      <tr key="empty"><td colSpan={colSpan}><EmptyState>Sin registros</EmptyState></td></tr>,
+      <tr key="empty">
+        <td colSpan={colSpan}>
+          <EmptyState>Sin registros</EmptyState>
+        </td>
+      </tr>,
     );
   } else {
     let lastKey = null;

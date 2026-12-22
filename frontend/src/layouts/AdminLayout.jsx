@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import RouteOutlet from './RouteOutlet';
 import Header from '../components/layout/Header';
-import {User, Settings, FileText,  Rows2, BarChart} from 'lucide-react';
+import {User, UserCog, Settings, FileText,  Rows2, BarChart, Users} from 'lucide-react';
 import { cn } from '../lib/utils';
 
 const sidebarLink = (extra = '') => ({ isActive }) =>
@@ -24,11 +24,11 @@ export default function AdminLayout() {
             Resumen
           </NavLink>
           <NavLink to="/admin/users" className={sidebarLink()}>
-            <User className="inline mr-2 size-4 align-text-bottom" />
+            <Users className="inline mr-2 size-4 align-text-bottom" />
             Usuarios
           </NavLink>
           <NavLink to="/admin/roles" className={sidebarLink()}>
-            <Rows2 className="inline mr-2 size-4 align-text-bottom" />
+            <UserCog className="inline mr-2 size-4 align-text-bottom" />
             Roles
           </NavLink>
           <NavLink to="/admin/settings" className={sidebarLink()}>

@@ -31,7 +31,7 @@ const stop = (e) => e.stopPropagation(); // los eventos de un portal burbujean a
 /* ---------- Popover ---------- */
 function Popover({
   anchor,
-  placement = 'right-end',
+  placement = 'right-start',
   offset = 4,
   className,
   onDismiss,
@@ -84,7 +84,7 @@ return (
       onKeyDown={onKeyDown}
       onClick={stop}
       className={cn(
-        'min-w-56 max-w-sm rounded-xl border bg-background/90 p-4 text-card-foreground shadow-xl outline-none',
+        'min-w-56 max-w-sm rounded-xl border bg-background/95 p-4 text-card-foreground shadow-xl outline-none',
         className,
       )}
     >
@@ -239,6 +239,9 @@ export function MenuTrigger({ items = [], children, placement, className }) {
           if (e.key === 'ArrowDown') {
             e.preventDefault();
             setOpen(true);
+          } else if (e.key === 'Escape' && open) {
+            e.preventDefault();
+            close(); // cierra el menú y devuelve el foco al botón
           }
         }}
       >

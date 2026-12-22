@@ -29,7 +29,7 @@ function Header() {
 
 export default function Login() {
   const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('Rcg.1970');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(entraEnabled); // true mientras comprobamos si volvemos de Microsoft
 

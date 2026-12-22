@@ -1,301 +1,335 @@
+import { useCallback, useEffect, useMemo, useState} from 'react';
+import { lazy, Suspense } from 'react';
 
-import { useCallback, useEffect, useState } from 'react';
+import { api } from '@/services/api';
 import {
-  Icon, Card, Button, Badge, EmptyState, LoadingState, ErrorBanner,
-  Field, Input, Select, Switch, Checkbox, Modal, ConfirmDialog, useToast, th, td, fmtDate
+  Icon, Badge, Button, Card, Checkbox, ErrorBanner, Field, Input, LoadingState, SectionHeader, fmtDate, useToast
 } from '@/components/ui/ui';
-import { api } from '../../services/api';
+// import { DataTable } from '@/components/table/DataTable';
 
-const PAGE_SIZE = 5;
-const EMPTY_FORM = {
-  username: '', email: '', display_name: '', password: '',
-  role_id: '', is_active: true, must_change_password: true,
-};
+const DataTable = lazy(() =>
+  import('@/components/table/DataTable').then((m) => ({ default: m.DataTable })),
+);
+
+import ComboBox from '@/components/ui/ComboBox';
+import { ColumnValueResolver, dateRangeGrouping, textInitialGrouping, valueGrouping } from '@/components/table/table.model';
+import { dialogService, literals } from '@/services/dialog.service';
+
+const PAGE = 50;
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const PASSWORD_MIN = 8; // Password en el backend: entre 8 y 128 caracteres
+const PASSWORD_MAX = 128;
+const PASSWORD_HINT = `Entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres.`;
+
+// Carga todas las páginas del listado (la tabla pagina, ordena y filtra en cliente)
+async function fetchAllUsers() {
+  const items = [];
+  let total = 0;
+  do {
+    const res = await api.users.list(PAGE, items.length);
+    if (!res.items.length) break;
+    items.push(...res.items);
+    total = res.total;
+  } while (items.length < total);
+
+  // Simula una API sin datos del rol: solo queda role_id
+  return items.map(({ role, ...u }) => ({ ...u, role_id: role.id }));
+}
+
+async function fetchRoles() {
+  const data = await api.roles.list();
+  return Array.isArray(data) ? data : data.items ?? [];
+}
 
 export default function AdminUsersPage() {
   const toast = useToast();
   const [users, setUsers] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [offset, setOffset] = useState(0);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [firstLoad, setFirstLoad] = useState(true);
   const [error, setError] = useState(null);
-  const [form, setForm] = useState(null);       // alta / edición (con id)
-  const [pwdForm, setPwdForm] = useState(null); // reseteo de contraseña
-  const [toDelete, setToDelete] = useState(null);
-  const [busy, setBusy] = useState(false);
 
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await api.users.list(PAGE_SIZE, offset);
-      setUsers(data.items);
-      setTotal(data.total);
-    } catch (e) {
-      setError(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [offset]);
+  const load = useCallback(async () => {
+  setLoading(true);
+  setError(null);
+  try {
+    // La tabla maestra y los datos se cargan juntos: así la tabla nunca pinta ids sin resolver
+    const [u, r] = await Promise.all([fetchAllUsers(), fetchRoles()]);
+    setRoles(r);
+    setUsers(u);
+    setFirstLoad(false);
+  } catch (e) {
+    setError(e);
+  } finally {
+    setLoading(false);
+  }
+}, []);
 
-  useEffect(() => { loadUsers(); }, [loadUsers]);
+useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    api.roles.list()
-      .then((data) => setRoles(Array.isArray(data) ? data : data.items ?? []))
-      .catch((e) => toast.error(`No se pudieron cargar los roles: ${e.message}`));
-  }, [toast]);
+// Se recrea solo cuando cambian los roles
+const roleResolver = useMemo(() => new ColumnValueResolver(roles, 'id', 'name', '—'), [roles]);
 
-  const setValue = (setter, key) => (e) => setter((f) => ({ ...f, [key]: e.target.value }));
+  // ==============================================================================================================
+  // Alta / edición 
+  // ==============================================================================================================
+  const openForm = (user = null) => {
+    const isEdit = user !== null;
 
-  // Ejecuta una acción, avisa del resultado y devuelve true si ha ido bien
-  const run = async (action, message) => {
-    setBusy(true);
-    try {
-      await action();
-      toast.success(message);
-      return true;
-    } catch (err) {
-      toast.error(err.message);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    const isEdit = form.id != null;
-    const payload = {
-      email: form.email.trim(),
-      display_name: form.display_name.trim(),
-      ...(form.role_id ? { role_id: Number(form.role_id) } : {}),
+    // los items salen del resolver
+    const roleItems = () => {
+      const options = roleResolver.entries().map(([id, label]) => ({ label, value: String(id), data: { name: label, code: id }   }));
+      return isEdit ? options : [{ label: 'Rol por defecto', value: '', data: { name: 'Rol por defecto', code: '' } }, ...options];
     };
-    const ok = await run(
-      () => isEdit
-        ? api.users.update(form.id, { ...payload, is_active: form.is_active })
-        : api.users.create({
+
+    dialogService.showDialog({
+      title: isEdit ? 'Editar usuario' : 'Nuevo usuario',
+      size: 'md',
+      showConfirmButton: true,
+      literals: isEdit ? literals.cancelSave : literals.cancelCreate,
+      message: (
+        <form className="space-y-4 p-2 text-left" onSubmit={(e) => e.preventDefault()}>
+          <Field label="Usuario" htmlFor="user-username" className="flex w-1/2">
+            <Input
+              id="user-username" name="username" maxLength={320} autoFocus={!isEdit}
+              defaultValue={user?.username ?? ''} disabled={isEdit}
+            />
+          </Field>
+          <Field label="Email" htmlFor="user-email">
+            <Input id="user-email" name="email" type="email" maxLength={320} defaultValue={user?.email ?? ''} />
+          </Field>
+          <Field label="Nombre visible" htmlFor="user-name">
+            <Input id="user-name" name="display_name" maxLength={200} defaultValue={user?.display_name ?? ''} />
+          </Field>
+          {!isEdit && (
+            <Field label="Contraseña" htmlFor="user-password" hint={PASSWORD_HINT}>
+              <Input id="user-password" name="password" type="password" autoComplete="new-password" />
+            </Field>
+          )}
+          <Field label="Rol" htmlFor="user-role">
+            <ComboBox
+              id="user-role"
+              name="role_id"
+              className="flex w-full"
+              options={roleItems()}
+              resolve={(r) => 
+                <span>
+                  {r.name + (r.code ? ` (${r.code})` : '')}
+                </span>
+              }
+              defaultValue={user ? String(user.role_id) : ''}
+            />
+          </Field>
+          {isEdit ? (
+            <Field inline label="Usuario activo" className="flex-row-reverse">
+              <Checkbox switch name="is_active" defaultChecked={user.is_active} />
+            </Field>
+          ) : (
+            <Field inline label="Debe cambiar la contraseña al entrar" className="flex-row-reverse">
+              <Checkbox switch name="must_change_password" defaultChecked />
+            </Field>
+          )}
+      
+        </form>
+      ),
+      onConfirm: async (sender, values) => {
+        const username = (values.username ?? '').trim();
+        const email = (values.email ?? '').trim();
+        const display_name = (values.display_name ?? '').trim();
+        const password = values.password ?? '';
+
+        if (!isEdit && username.length < 3) return reject(sender, 'El usuario debe tener al menos 3 caracteres');
+        if (!EMAIL_PATTERN.test(email)) return reject(sender, 'Introduce un email válido');
+        if (!isEdit && (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)) {
+          return reject(sender, `La contraseña debe tener ${PASSWORD_HINT.toLowerCase()}`);
+        }
+
+        const payload = {
+          email,
+          display_name,
+          ...(values.role_id ? { role_id: Number(values.role_id) } : {}),
+        };
+
+        try {
+          if (isEdit) await api.users.update(user.id, { ...payload, is_active: values.is_active });
+          else await api.users.create({
             ...payload,
-            username: form.username.trim(),
-            password: form.password,
-            must_change_password: form.must_change_password,
-          }),
-      isEdit ? 'Usuario actualizado' : 'Usuario creado',
-    );
-    if (ok) {
-      setForm(null);
-      loadUsers();
-    }
+            username,
+            password,
+            must_change_password: values.must_change_password,
+          });
+          toast.success(isEdit ? 'Usuario actualizado' : 'Usuario creado');
+          load();
+          return true;
+        } catch (err) {
+          return reject(sender, err.message);
+        }
+      },
+    });
   };
 
-  const handleResetPassword = async (e) => {
-    e.preventDefault();
-    const ok = await run(
-      () => api.users.resetPassword(pwdForm.user.id, pwdForm.password, pwdForm.mustChange),
-      'Contraseña restablecida',
-    );
-    if (ok) {
-      setPwdForm(null);
-      loadUsers();
-    }
+  // ==============================================================================================================
+  // Restablecer contraseña
+  // ==============================================================================================================
+  const openPasswordForm = (user) => {
+    dialogService.showDialog({
+      title: `Contraseña de ${user.username}`,
+      size: 'sm',
+      showConfirmButton: true,
+      literals: literals.cancelSave,
+      message: (
+        <form className="space-y-4 p-2 text-left" onSubmit={(e) => e.preventDefault()}>
+          <Field label="Nueva contraseña" htmlFor="new-password" hint={PASSWORD_HINT}>
+            <Input id="new-password" name="password" type="password" autoComplete="new-password" autoFocus />
+          </Field>
+          <Field inline label="Debe cambiarla al entrar" className="flex-row-reverse">
+            <Checkbox switch name="must_change_password" defaultChecked />
+          </Field>
+        </form>
+      ),
+      onConfirm: async (sender, values) => {
+        const password = values.password ?? '';
+        if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+          return reject(sender, `La contraseña debe tener ${PASSWORD_HINT.toLowerCase()}`);
+        }
+        try {
+          await api.users.resetPassword(user.id, password, values.must_change_password);
+          toast.success('Contraseña restablecida');
+          load();
+          return true;
+        } catch (err) {
+          return reject(sender, err.message);
+        }
+      },
+    });
   };
 
-  const handleDelete = async () => {
-    const ok = await run(() => api.users.delete(toDelete.id), 'Usuario eliminado');
+  // ==============================================================================================================
+  // Eliminación
+  // ==============================================================================================================
+  const handleDelete = async (ids) => {
+    const names = users.filter((u) => ids.includes(u.id)).map((u) => `«${u.username}»`).join(', ');
+    const message = ids.length === 1
+      ? `¿Seguro que quieres eliminar al usuario ${names}? Esta acción no se puede deshacer.`
+      : `¿Seguro que quieres eliminar ${ids.length} usuarios (${names})? Esta acción no se puede deshacer.`;
+
+    const ok = await dialogService.confirm(message, {
+      title: ids.length === 1 ? 'Eliminar usuario' : 'Eliminar usuarios',
+      literals: literals.cancelDelete,
+      confirmButtonVariant: 'destructive',
+    });
     if (!ok) return;
-    setToDelete(null);
-    // Si era el último de la página, retrocede a la anterior
-    if (users.length === 1 && offset > 0) setOffset(offset - PAGE_SIZE);
-    else loadUsers();
+
+    const results = await Promise.allSettled(ids.map((id) => api.users.delete(id)));
+    const failed = results.filter((r) => r.status === 'rejected');
+    const deleted = ids.filter((_, i) => results[i].status === 'fulfilled');
+
+    if (deleted.length) {
+      setUsers((prev) => prev.filter((u) => !deleted.includes(u.id)));
+      toast.success(`${deleted.length} usuario/s eliminado/s`);
+    }
+    if (failed.length) toast.error(failed[0].reason?.message ?? 'No se pudo eliminar algún usuario');
   };
 
-  const closeUnlessBusy = (setter) => () => { if (!busy) setter(null); };
-  const isEdit = form?.id != null;
+
+  // ==============================================================================================================
+  // Columnas de la tabla
+  // ==============================================================================================================
+  const columns = [
+    {
+      key: 'username',
+      title: 'Usuario',
+      sorter: true,
+      grouping: textInitialGrouping(),
+      options: { canBeRemoved: false },
+    },
+    { key: 'email', title: 'Email', sorter: true },
+    {
+      key: 'display_name',
+      title: 'Nombre',
+      sorter: true,
+      accessor: (u) => u.display_name ?? '',
+      cellRender: (u) => u.display_name || '—',
+    },
+    {
+      key: 'role_id',
+      title: 'Rol',
+      sorter: true,
+      grouping: valueGrouping(),
+      accessor: (u) => roleResolver.label(u.role_id),
+      cellRender: (u) => <Badge variant="primary">{roleResolver.label(u.role_id)}</Badge>,
+    },
+    {
+      key: 'is_active',
+      title: 'Estado',
+      sorter: true,
+      accessor: (u) => (u.is_active ? 'Activo' : 'Inactivo'),
+      grouping: valueGrouping(),
+      cellRender: (u) => (
+        <Badge variant={u.is_active ? 'success' : 'warning'}>{u.is_active ? 'Activo' : 'Inactivo'}</Badge>
+      ),
+    },
+    {
+      key: 'last_login_at',
+      title: 'Último acceso',
+      sorter: true,
+      accessor: (u) => u.last_login_at ?? '',
+      cellRender: (u) => fmtDate(u.last_login_at),
+      grouping: dateRangeGrouping(),
+      options: { shouldShowValueList: false },
+    },
+    {
+      key: 'actions',
+      title: 'Acciones',
+      cellRender: (u) => (
+        <div className="flex justify-center ">
+          <Button variant="outline" size="sm" className="text-xs text-center w-1/3" disabled>
+            <Icon name="more-horizontal" className="size-3" />
+          </Button>
+        </div>
+      ),
+      options: { shouldShowFilterButton: false },
+    },
+  ];
+
+  // ============================================================================
+  // Acciones personalizadas: aparecen en la toolbar y en el menú (show: 'both')
+  // =============================================================================
+  const actions = [
+    {
+      key: 'reset-password',
+      label: 'Cambiar contraseña',
+      icon: 'key',
+      show: 'toolbar', // menu | toolbar
+      enabledWhen: (selected) => selected.size === 1,
+      onClick: (selected) => {
+        const user = users.find((u) => selected.has(u.id));
+        if (user) openPasswordForm(user);
+      },
+    },
+  ];
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Gestión de usuarios</h1>
-        <Button onClick={() => setForm(EMPTY_FORM)}>
-          <Icon name="plus" /> Nuevo usuario
-        </Button>
-      </div>
-
-      <ErrorBanner error={error} onRetry={loadUsers} />
-
-      <Card>
-        {loading ? (
-          <LoadingState label="Cargando usuarios…" />
-        ) : users.length === 0 ? (
-          !error && <EmptyState>No hay usuarios.</EmptyState>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b">
-                <tr>
-                  <th className={th}>Usuario</th>
-                  <th className={th}>Email</th>
-                  <th className={th}>Rol</th>
-                  <th className={th}>Estado</th>
-                  <th className={th}>Último acceso</th>
-                  <th className={`${th} text-right`}>Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {users.map((user) => (
-                  <tr key={user.id}>
-                    <td className={td}>
-                      <div className="font-medium">{user.display_name || user.username}</div>
-                      <div className="text-xs text-muted-foreground">{user.username}</div>
-                    </td>
-                    <td className={td}>{user.email}</td>
-                    <td className={td}><Badge variant="primary">{user.role.name}</Badge></td>
-                    <td className={td}>
-                      <Badge variant={user.is_active ? 'success' : 'warning'}>
-                        {user.is_active ? 'Activo' : 'Inactivo'}
-                      </Badge>
-                    </td>
-                    <td className={td}>{fmtDate(user.last_login_at)}</td>
-                    <td className={td}>
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost" size="icon" aria-label={`Editar ${user.username}`}
-                          onClick={() => setForm({
-                            ...EMPTY_FORM,
-                            id: user.id,
-                            username: user.username,
-                            email: user.email,
-                            display_name: user.display_name ?? '',
-                            role_id: String(user.role.id),
-                            is_active: user.is_active,
-                          })}
-                        >
-                          <Icon name="edit" />
-                        </Button>
-                        <Button
-                          variant="ghost" size="sm"
-                          onClick={() => setPwdForm({ user, password: '', mustChange: true })}
-                        >
-                          Contraseña
-                        </Button>
-                        <Button
-                          variant="ghost" size="icon" aria-label={`Eliminar ${user.username}`}
-                          onClick={() => setToDelete(user)}
-                        >
-                          <Icon name="trash" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {total > PAGE_SIZE && (
-          <div className="mt-4 flex items-center justify-end gap-3 text-sm">
-            <span className="text-muted-foreground">
-              {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} de {total}
-            </span>
-            <Button variant="outline" size="sm" disabled={loading || offset === 0}
-              onClick={() => setOffset(offset - PAGE_SIZE)}>
-              Anterior
-            </Button>
-            <Button variant="outline" size="sm" disabled={loading || offset + PAGE_SIZE >= total}
-              onClick={() => setOffset(offset + PAGE_SIZE)}>
-              Siguiente
-            </Button>
-          </div>
-        )}
-      </Card>
-
-      <Modal
-        open={form !== null}
-        onClose={closeUnlessBusy(setForm)}
-        title={isEdit ? 'Editar usuario' : 'Nuevo usuario'}
-        footer={<>
-          <Button variant="outline" onClick={closeUnlessBusy(setForm)} disabled={busy}>Cancelar</Button>
-          <Button type="submit" form="user-form" loading={busy}>Guardar</Button>
-        </>}
-      >
-        {form && (
-          <form id="user-form" onSubmit={handleSave} className="space-y-4">
-            <Field label="Usuario" htmlFor="user-username">
-              <Input id="user-username" value={form.username} onChange={setValue(setForm, 'username')}
-                disabled={isEdit} required minLength={3} maxLength={320} />
-            </Field>
-            <Field label="Email" htmlFor="user-email">
-              <Input id="user-email" type="email" value={form.email} onChange={setValue(setForm, 'email')}
-                required maxLength={320} />
-            </Field>
-            <Field label="Nombre visible" htmlFor="user-name">
-              <Input id="user-name" value={form.display_name} onChange={setValue(setForm, 'display_name')}
-                maxLength={200} />
-            </Field>
-            {!isEdit && (
-              <Field label="Contraseña" htmlFor="user-password" hint="Entre 8 y 128 caracteres.">
-                <Input id="user-password" type="password" autoComplete="new-password" value={form.password}
-                  onChange={setValue(setForm, 'password')} />
-              </Field>
-            )}
-            <Field label="Rol" htmlFor="user-role">
-              <Select id="user-role" value={form.role_id} onChange={setValue(setForm, 'role_id')}>
-                {!isEdit && <option value="">Rol por defecto</option>}
-                {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
-              </Select>
-            </Field>
-            {isEdit ? (
-              <div className="flex items-center gap-2 text-sm">
-                <Switch label="Usuario activo" checked={form.is_active}
-                  onChange={(value) => setForm((f) => ({ ...f, is_active: value }))} />
-                Usuario activo
-              </div>
-            ) : (
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox checked={form.must_change_password}
-                  onChange={(e) => setForm((f) => ({ ...f, must_change_password: e.target.checked }))} />
-                Debe cambiar la contraseña al entrar
-              </label>
-            )}
-          </form>
-        )}
-      </Modal>
-
-      <Modal
-        open={pwdForm !== null}
-        onClose={closeUnlessBusy(setPwdForm)}
-        title={`Contraseña de ${pwdForm?.user.username}`}
-        size="sm"
-        footer={<>
-          <Button variant="outline" onClick={closeUnlessBusy(setPwdForm)} disabled={busy}>Cancelar</Button>
-          <Button type="submit" form="password-form" loading={busy}>Restablecer</Button>
-        </>}
-      >
-        {pwdForm && (
-          <form id="password-form" onSubmit={handleResetPassword} className="space-y-4">
-            <Field label="Nueva contraseña" htmlFor="new-password" hint="Entre 8 y 128 caracteres.">
-              <Input id="new-password" type="password" autoComplete="new-password" value={pwdForm.password}
-                onChange={setValue(setPwdForm, 'password')} />
-            </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox checked={pwdForm.mustChange}
-                onChange={(e) => setPwdForm((f) => ({ ...f, mustChange: e.target.checked }))} />
-              Debe cambiarla al entrar
-            </label>
-          </form>
-        )}
-      </Modal>
-
-      <ConfirmDialog
-        open={toDelete !== null}
-        title="Eliminar usuario"
-        message={`¿Seguro que quieres eliminar a «${toDelete?.username}»? Esta acción no se puede deshacer.`}
-        busy={busy}
-        onConfirm={handleDelete}
-        onCancel={closeUnlessBusy(setToDelete)}
-      />
-    </div>
+    <Card>
+      <SectionHeader title="Gestión de usuarios" description="Crea, edita y elimina los usuarios de la aplicación" />
+      <ErrorBanner error={error} onRetry={load} />
+      {loading && firstLoad ? (
+        <LoadingState label="Cargando usuarios…" className="h-20 py-0" />
+      ) : (
+        <DataTable
+          tableKey="admin-users"
+          data={users}
+          columns={columns}
+          actions={actions}
+          loading={loading}
+          resizeColumns
+          onRefresh={load}
+          onCreate={() => openForm()}
+          onEdit={(user) => openForm(user)}
+          onDelete={handleDelete}
+          confirmDelete={false}
+        />
+      )}
+    </Card>
   );
 }

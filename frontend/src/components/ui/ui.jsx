@@ -14,6 +14,7 @@ import {
   MoreHorizontal,
   LoaderCircle,
   Check,
+  Key,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -33,9 +34,11 @@ const ICONS = {
   link: ExternalLink,
   clear: Trash2,
   expand: ChevronDown,
+  'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
   'more-horizontal': MoreHorizontal,
   check: Check,
+  key: Key,
   none: 'none'
 };
 
@@ -68,7 +71,7 @@ export function Spinner({mode = '', className }) {
 /* ---------- Botón ---------- */
 const variants = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-dark',
-  outline: 'border bg-card text-card-foreground hover:bg-muted',
+  outline: 'border bg-background/90 text-card-foreground hover:bg-muted',
   ghost: 'hover:bg-muted',
   destructive: 'bg-destructive text-white hover:opacity-90',
 };
@@ -148,14 +151,29 @@ export function ErrorBanner({ error, onRetry }) {
 }
 
 /* ---------- Formularios ---------- */
-export const inputClass =
-  'w-full rounded-md border bg-background px-3 py-2 text-sm text-card-foreground outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60';
+export const inputClass = `
+  w-full rounded-md border bg-background px-3 py-2 text-sm text-card-foreground outline-none 
+  transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 
+  focus-visible:ring-ring disabled:opacity-60 resize-none
+`;
 
 export const Input = ({ className, ...props }) => <input className={cn(inputClass, className)} autoComplete="off" {...props} />;
 export const Textarea = ({ className, ...props }) => <textarea className={cn(inputClass, className)} {...props} />;
 export const Select = ({ className, ...props }) => <select className={cn(inputClass, 'pr-8', className)} {...props} />;
 
-export function Field({ label, hint, htmlFor, children }) {
+export function Field({ label, hint, htmlFor, inline = false, className = 'w-full', children }) {
+  if (inline) {
+    return (
+      <div className="space-y-1.5">
+        <label htmlFor={htmlFor} className={cn("flex items-center gap-2 text-sm font-medium", className)}>
+          {children}
+          <div className="flex-1">{label}</div>
+        </label>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-1.5">
       <label htmlFor={htmlFor} className="text-sm font-medium">{label}</label>
@@ -165,26 +183,46 @@ export function Field({ label, hint, htmlFor, children }) {
   );
 }
 
-export function Switch({ checked, onChange, disabled, label }) {
+export function Checkbox({ switch: asSwitch = false, className, ...props }) {
+  if (!asSwitch) {
+    return <input type="checkbox" className={cn('size-4 rounded border accent-primary', className)} {...props} />;
+  }
+
   return (
-    <button
-      type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors disabled:opacity-50',
-        checked ? 'border-transparent bg-primary' : 'bg-muted',
-      )}
-    >
-      <span className={cn(
-        'inline-block size-4 rounded-full shadow transition-transform',
-        checked ? 'translate-x-4 bg-primary-foreground' : 'translate-x-0.5 bg-muted-foreground',
-      )} />
-    </button>
+    <span className={cn('relative inline-flex shrink-0', className)}>
+      <input
+        type="checkbox"
+        role="switch"
+        className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        {...props}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'relative inline-block h-5 w-9 rounded-full border bg-muted transition-colors',
+          'peer-checked:border-transparent peer-checked:bg-primary',
+          'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring',
+          'peer-disabled:opacity-50',
+          // pulgar
+          'after:absolute after:left-0.5 after:top-1/2 after:size-4 after:-translate-y-1/2 after:rounded-full',
+          'after:bg-muted-foreground after:shadow after:transition-transform',
+          'peer-checked:after:translate-x-4 peer-checked:after:bg-primary-foreground',
+        )}
+      />
+    </span>
   );
 }
 
-export function Checkbox({ className, ...props }) {
-  return <input type="checkbox" className={cn('size-4 rounded border accent-primary', className)} {...props} />;
+export function Switch({ checked, onChange, label, ...props }) {
+  return (
+    <Checkbox
+      switch
+      checked={checked}
+      onChange={(e) => onChange?.(e.target.checked)}
+      aria-label={label}
+      {...props}
+    />
+  );
 }
 
 /* ---------- Tablas ---------- */
@@ -260,7 +298,7 @@ export function ToastProvider({ children }) {
       <div className="pointer-events-none fixed right-4 top-4 z-60 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" role="status">
         {toasts.map((t) => (
           <div key={t.id} className={cn(
-            'pointer-events-auto rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground shadow-lg',
+            'pointer-events-auto rounded-lg border bg-background px-4 py-3 text-sm text-card-foreground shadow-lg',
             t.type === 'error' ? 'border-destructive/50' : 'border-emerald-500/50',
           )}>
             <span className={cn('mr-2 inline-block size-2 rounded-full', t.type === 'error' ? 'bg-destructive' : 'bg-emerald-500')} />

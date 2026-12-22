@@ -48,6 +48,7 @@ function AppRoutes() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
 
         {/* 2) Login - sin header ni footer */}
@@ -66,7 +67,6 @@ function AppRoutes() {
 
           <Route element={<UserLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
 

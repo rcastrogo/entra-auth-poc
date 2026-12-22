@@ -42,7 +42,8 @@ function Dialog({ entry, isTop, zIndex }) {
     title, subTitle, message, asHtml, icon, loading, size = 'md',
     showFooter, showConfirmButton, disableClose,
     literals: labels = literals.closeAccept,
-    mode = '',
+    mode = '', // loading mode,
+    confirmButtonVariant = 'primary'
   } = options;
   const wrapperRef = useRef(null);
   const boxRef = useRef(null);
@@ -151,7 +152,7 @@ function Dialog({ entry, isTop, zIndex }) {
                   {labels[0]}
                 </Button>
                 {showConfirmButton && (
-                  <Button data-autofocus onClick={instance.confirm}>{labels[1]}</Button>
+                  <Button data-autofocus variant={confirmButtonVariant} onClick={instance.confirm}>{labels[1]}</Button>
                 )}
               </div>
               <p role="alert" className="p-2 text-center text-sm text-destructive">{entry.feedback}</p>
@@ -169,6 +170,7 @@ export function DialogHost() {
   const count = stack.length;
   const backdropZ = BASE_Z_INDEX + (count - 1) * 2;
   const busy = Boolean(stack.at(-1)?.busy);
+  const hasDialogs = stack.length > 0;
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -177,6 +179,9 @@ export function DialogHost() {
       // Mientras está ocupado, el teclado no debe llegar a la página
       if (e.key === 'Tab' && current.busy) e.preventDefault();
       if (e.key !== 'Escape') return;
+      if (e.target.closest?.('[data-combo-open="true"]')){
+        return;
+      }
       e.stopPropagation();
       // e.repeat: dejar la tecla pulsada no cierra toda la pila
       if (!e.repeat && current.instance.canClose()) dialogService.close();
@@ -185,16 +190,25 @@ export function DialogHost() {
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
 
+  useEffect(() => {
+    if (!hasDialogs) return;
+    const root = document.documentElement;
+    const prev = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
+    const scrollbar = window.innerWidth - root.clientWidth;
+
+    root.style.overflow = 'hidden';
+    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`;
+
+    return () => {
+      root.style.overflow = prev.overflow;
+      root.style.paddingRight = prev.paddingRight;
+    };
+  }, [hasDialogs]);
+
   return (
     <>
       <style>{css}</style>
-      {/* {loading > 0 && (
-        <div className="fixed inset-x-0 top-0 h-1 overflow-hidden bg-primary/25" style={{ zIndex: 9999 }} role="progressbar" aria-label="Cargando">
-          <div className="dlg-progress h-full w-full bg-primary/85" />       
-        </div>
-      )} */}
       {count > 0 && (
-        // Un único fondo, justo por debajo del diálogo superior
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" style={{ zIndex: backdropZ }} />
       )}
       {busy && (
@@ -204,7 +218,6 @@ export function DialogHost() {
       )}
       {stack.map((entry, i) => (
         <Dialog key={entry.id} entry={entry} isTop={i === count - 1} zIndex={
-          // ocupado: justo por debajo del backdrop
           entry.busy && i === count - 1 ? backdropZ - 1 : BASE_Z_INDEX + i * 2 + 1
         } />
       ))}

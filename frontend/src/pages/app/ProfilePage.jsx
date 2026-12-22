@@ -20,7 +20,7 @@ import { MenuTrigger } from '@/components/ui/MenuTrigger';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/services/api';
 import { dialogService, literals } from '@/services/dialog.service';
-import { useBackgroundEffect } from '@/components/layout/BackgroundFX';
+import { useBackgroundEffect, BackgroundFXEffectSelect } from '@/components/layout/BackgroundFX';
 import { BackgroundFxSettings } from '@/components/settings/BackgroundFxSettings';
 
 const PROVIDERS = {
@@ -180,6 +180,7 @@ export default function ProfilePage() {
   const canChangePassword = isLocalProvider;
   const canLinkAccount = user?.provider === 'local';
   const canSaveProfile = user?.mustChangePassword === false;
+  const isLoggedIn = !!user;
 
 
   const testAlerts = () => {
@@ -194,10 +195,9 @@ export default function ProfilePage() {
   const menuItems = [
     { id: 'refresh', label: 'Recargar', icon: 'refresh', action: () => location.reload() },
     { id: 'save', label: 'Guardar', icon: <Save className="size-4" />, action: () => handleSaveProfile(), disabled: !canSaveProfile },
-    { id: 'clear', label: 'Vaciar', icon: 'clear', separator: true, disabled: true },
+    { id: 'clear', label: 'Eliminar', icon: 'clear', separator: true, disabled: true },
     { id: 'link', label: 'Vincular cuenta', icon: <LinkInterlocked className="size-4" />, action: handleLinkAccount, disabled: !canLinkAccount },
     { id: 'changePwd', label: 'Cambiar contraseña', icon: <KeySquare className="size-4" />, separator: true, action: handleChangePassword },
-    { id: 'alert', label: 'Mostrar alerta', icon: 'alert', action: testAlerts }
   ];
 
   return (
@@ -207,7 +207,7 @@ export default function ProfilePage() {
         <h1 className="flex-1 text-3xl font-bold">Mi perfil</h1>
         <Button variant="outline" onClick={handleSaveProfile} 
           loading={savingProfile} 
-          disabled={savingProfile || !canSaveProfile}
+          disabled={savingProfile || !canSaveProfile || !isLoggedIn}
           >
           <Save className="size-4" /> <span className="hidden sm:inline">Guardar</span>
         </Button>
@@ -221,56 +221,62 @@ export default function ProfilePage() {
             <LinkInterlocked className="size-4" /> <span className="hidden sm:inline">Vincular</span>  
           </Button>
         }
-        <MenuTrigger items={menuItems}>
-          <Button variant="outline"><Menu className="size-4" /></Button>
-        </MenuTrigger>
+        {isLoggedIn && (
+          <MenuTrigger items={menuItems}>
+            <Button variant="outline"><Menu className="size-4" /></Button>
+          </MenuTrigger>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-        <Card>
-          <SectionHeader title="Información personal" />
-          {loading ? (
-            <LoadingState />
-          ) : loadError ? (
-            <ErrorBanner error={loadError} onRetry={loadProfile} />
-          ) : (
-            <form>
-              <Field label="Usuario" htmlFor="username">
-                <Input id="username" value={user?.username ?? ''} disabled />
-              </Field>
-              <Field label="Nombre completo" htmlFor="name">
-                <Input id="name" value={profile.name} onChange={setProfileValue('name')}
-                  placeholder="Tu nombre" />
-              </Field>
-              <Field label="Email" htmlFor="email">
-                <Input id="email" type="email" value={profile.email} onChange={setProfileValue('email')}
-                 placeholder="tu@email.com" />
-              </Field>
-            </form>
-          )}
-        </Card>
+        {isLoggedIn && (
+          <Card>
+            <SectionHeader title="Información personal" />
+            {loading ? (
+              <LoadingState />
+            ) : loadError ? (
+              <ErrorBanner error={loadError} onRetry={loadProfile} />
+            ) : (
+              <form>
+                <Field label="Usuario" htmlFor="username">
+                  <Input id="username" value={user?.username ?? ''} disabled />
+                </Field>
+                <Field label="Nombre completo" htmlFor="name">
+                  <Input id="name" value={profile.name} onChange={setProfileValue('name')}
+                    placeholder="Tu nombre" />
+                </Field>
+                <Field label="Email" htmlFor="email">
+                  <Input id="email" type="email" value={profile.email} onChange={setProfileValue('email')}
+                  placeholder="tu@email.com" />
+                </Field>
+              </form>
+            )}
+          </Card>
+        )}
 
-        <Card>
-          <SectionHeader title="Datos de la cuenta" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Rol" htmlFor="role">
-              <Input id="role" readOnly value={account?.role.name ?? user?.role ?? ''} disabled />
-            </Field>
-            <Field label="Tipo de inicio" htmlFor="provider">
-              <Input id="provider" readOnly value={PROVIDERS[user?.provider] ?? user?.provider ?? ''} disabled />
-            </Field>
-            <Field label="Fecha de alta" htmlFor="created-at">
-              <Input id="created-at" readOnly value={fmtDate(account?.created_at)} disabled />
-            </Field>
-            <Field label="Última modificación" htmlFor="updated-at">
-              <Input id="updated-at" readOnly value={fmtDate(account?.updated_at)} disabled />
-            </Field>
-            <Field label="Último acceso" htmlFor="last-login">
-              <Input id="last-login" readOnly value={fmtDate(account?.last_login_at)} disabled/>
-            </Field>
-          </div>
-        </Card>
+        {isLoggedIn && (
+          <Card>
+            <SectionHeader title="Datos de la cuenta" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Rol" htmlFor="role">
+                <Input id="role" readOnly value={account?.role.name ?? user?.role ?? ''} disabled />
+              </Field>
+              <Field label="Tipo de inicio" htmlFor="provider">
+                <Input id="provider" readOnly value={PROVIDERS[user?.provider] ?? user?.provider ?? ''} disabled />
+              </Field>
+              <Field label="Fecha de alta" htmlFor="created-at">
+                <Input id="created-at" readOnly value={fmtDate(account?.created_at)} disabled />
+              </Field>
+              <Field label="Última modificación" htmlFor="updated-at">
+                <Input id="updated-at" readOnly value={fmtDate(account?.updated_at)} disabled />
+              </Field>
+              <Field label="Último acceso" htmlFor="last-login">
+                <Input id="last-login" readOnly value={fmtDate(account?.last_login_at)} disabled/>
+              </Field>
+            </div>
+          </Card>        
+        )}
 
         {isLocalProvider && (
           <Card>
@@ -323,7 +329,7 @@ export default function ProfilePage() {
                   </span>
                 </Button>
               </MenuTrigger>            
-            </div>        
+            </div>  
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               Paleta de colores
@@ -337,6 +343,13 @@ export default function ProfilePage() {
               <Switch label="Mostrar fondo" checked={showBackground} onChange={setShowBackground} />
             </div>
 
+            {showBackground && (
+              <div className="flex items-center justify-between">
+                <label htmlFor="background-effect" className="mr-2">Efecto de fondo</label>
+                <BackgroundFXEffectSelect className="justify-end w-60" />
+              </div>
+            )}
+
             <div className="flex items-center justify-between">
               Mostrar fondo de cabecera
               <Switch label="Mostrar fondo de cabecera" checked={showHeaderBackground} onChange={setShowHeaderBackground} />
@@ -349,7 +362,7 @@ export default function ProfilePage() {
           </div>
         </Card>
 
-        {showBackground && <BackgroundFxSettings />}
+        {showBackground && backgroundEffect !== 'classic' && <BackgroundFxSettings />}
 
         <Card>
           <SectionHeader title="Otras preferencias" />

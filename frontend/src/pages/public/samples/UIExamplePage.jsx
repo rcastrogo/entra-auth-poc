@@ -155,6 +155,12 @@ export default function UIExamplePage() {
               <Checkbox checked={checkboxVal} onChange={(e) => setCheckboxVal(e.target.checked)} />
               <span className="text-sm">Aceptar términos y condiciones</span>
             </div>
+            <div className="flex items-center gap-3">
+              <Checkbox id="checkbox-switch-1" switch checked={checkboxVal} onChange={(e) => setCheckboxVal(e.target.checked)} />
+              <label className="text-sm" htmlFor="checkbox-switch-1">
+                Aceptar términos y condiciones
+              </label>
+            </div>
           </div>
         </div>
       </Card>

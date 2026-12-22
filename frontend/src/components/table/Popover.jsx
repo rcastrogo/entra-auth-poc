@@ -33,6 +33,11 @@ export function Popover({ trigger, children, className, onOpen }) {
     let top = t.bottom + 4;
     if (top + p.height > window.innerHeight - margin) top = Math.max(margin, t.top - p.height - 4);
     setPos({ top, left });
+
+    setTimeout(() => {
+      panelRef.current.querySelectorAll('input, button, select, textarea')[0]?.focus();      
+    }, 100);
+
   }, [open]);
 
   useEffect(() => {
@@ -64,7 +69,7 @@ export function Popover({ trigger, children, className, onOpen }) {
           // Los eventos de un portal burbujean por el árbol de React (p. ej. hasta el <th> que ordena)
           onClick={(e) => e.stopPropagation()}
           style={pos ?? { top: 0, left: 0, visibility: 'hidden' }}
-          className={cn('fixed z-50 rounded-lg border bg-card p-2 text-card-foreground shadow-lg', className)}
+          className={cn('fixed z-50 rounded-lg border bg-background/95 p-2 text-card-foreground shadow-xl', className)}
         >
           {typeof children === 'function' ? children({ close }) : children}
         </div>,

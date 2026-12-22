@@ -1,28 +1,61 @@
 import { useCallback, useEffect, useState } from 'react';
+import { api } from '@/services/api';
 import {
-  Icon, Card, Button, Badge, EmptyState, LoadingState, ErrorBanner,
-  Field, Input, Textarea, Modal, ConfirmDialog, useToast, th, td
-} from '../../components/ui/ui';
-import { api } from '../../services/api';
+  Badge, Card, ErrorBanner, Field, Input, LoadingState, SectionHeader, Textarea, useToast, Button, Icon
+} from '@/components/ui/ui';
+import { DataTable } from '@/components/table/DataTable';
+import { dialogService, literals } from '@/services/dialog.service';
 
-const EMPTY_FORM = { code: '', name: '', description: '' };
+
 const CODE_PATTERN = /^[A-Z][A-Z0-9_]*$/;
+
+const columns = [
+  {
+    key: 'id',
+    title: 'ID',
+    sorter: true,
+    options: { canBeRemoved: false, shouldShowFilterButton: false },
+  },
+  {
+    key: 'code',
+    title: 'Código',
+    sorter: true,
+    options: { canBeRemoved: false },
+    cellRender: (r) => <Badge variant="primary">{r.code}</Badge>,
+  },
+  { key: 'name', title: 'Nombre', sorter: true },
+  {
+    key: 'description',
+    title: 'Descripción',
+    sorter: true,
+    accessor: (r) => r.description ?? '',
+    cellRender: (r) => <span className="text-muted-foreground">{r.description || '—'}</span>,
+    options: { shouldShowFilterButton: false },
+  },
+  {
+    key: 'actions',
+    title: 'Acciones',
+    cellRender: (r) => (
+      <Icon name="more-horizontal" className="size-4 opacity-60 w-full" />
+    ),
+    options: { shouldShowFilterButton: false },
+  }
+];
 
 export default function AdminRolesPage() {
   const toast = useToast();
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [firstLoad, setFirstLoad] = useState(true);
   const [error, setError] = useState(null);
-  const [form, setForm] = useState(null); // null = modal cerrado; con id = edición
-  const [toDelete, setToDelete] = useState(null);
-  const [busy, setBusy] = useState(false);
 
-  const loadRoles = useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const data = await api.roles.list();
       setRoles(Array.isArray(data) ? data : data.items ?? []);
+      setFirstLoad(false);
     } catch (e) {
       setError(e);
     } finally {
@@ -30,152 +63,114 @@ export default function AdminRolesPage() {
     }
   }, []);
 
-  useEffect(() => { loadRoles(); }, [loadRoles]);
+  useEffect(() => { load(); }, [load]);
 
-  const closeForm = () => { if (!busy) setForm(null); };
-  const setValue = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const openForm = (role = null) => {
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    const payload = { name: form.name.trim(), description: form.description.trim() };
-    const isEdit = form.id != null;
-    if (!isEdit && !CODE_PATTERN.test(form.code)) {
-      return toast.error('El código debe empezar por una letra y usar solo mayúsculas, números o _');
-    }
-    if (!payload.name) return toast.error('El nombre es obligatorio');
+    const isEdit = role !== null;
 
-    setBusy(true);
-    try {
-      // El código no se puede modificar: RoleUpdate no lo incluye
-      if (isEdit) await api.roles.update(form.id, payload);
-      else await api.roles.create({ code: form.code, ...payload });
-      toast.success(isEdit ? 'Rol actualizado' : 'Rol creado');
-      setForm(null);
-      loadRoles();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusy(false);
-    }
+    dialogService.showDialog({
+      title: isEdit ? 'Editar rol' : 'Nuevo rol',
+      size: 'sm',
+      showConfirmButton: true,
+      literals: isEdit ? literals.cancelSave : literals.cancelCreate,
+      message: (
+        <form id="role-form" className="space-y-4 text-left p-2" onSubmit={(e) => e.preventDefault()}>
+          <Field
+            label="Código"
+            htmlFor="role-code"
+            hint={isEdit ? 'El código no se puede cambiar.' : 'Mayúsculas, números y _. Ejemplo: GESTOR_VENTAS'}
+          >
+            <Input
+              id="role-code" name="code" maxLength={50} autoFocus
+              defaultValue={role?.code ?? ''}
+              disabled={isEdit}
+              onInput={(e) => { e.target.value = e.target.value.toUpperCase(); }}
+            />
+          </Field>
+          <Field label="Nombre" htmlFor="role-name">
+            <Input id="role-name" name="name" maxLength={100} defaultValue={role?.name ?? ''} />
+          </Field>
+          <Field label="Descripción" htmlFor="role-description">
+            <Textarea id="role-description" name="description" rows={3} defaultValue={role?.description ?? ''} />
+          </Field>
+        </form>
+      ),
+      onConfirm: async (sender, values) => {
+        const code = (values.code ?? '').trim();
+        const name = (values.name ?? '').trim();
+        const description = (values.description ?? '').trim();
+
+        const invalid = (msg) => {
+          sender.setFeedback(msg);
+          setTimeout(() => sender.setFeedback(''), 2500);
+          return false; // el diálogo sigue abierto
+        };
+
+        if (!isEdit && !CODE_PATTERN.test(code)) {
+          return invalid('El código debe empezar por una letra y usar solo mayúsculas, números o _');
+        }
+        if (!name) return invalid('El nombre es obligatorio');
+
+        try {
+          // El código no se puede modificar: RoleUpdate no lo incluye
+          if (isEdit) await api.roles.update(role.id, { name, description });
+          else await api.roles.create({ code, name, description });
+          toast.success(isEdit ? 'Rol actualizado' : 'Rol creado');
+          load();
+          return true;
+        } catch (err) {
+          return invalid(err.message);
+        }
+      },
+    });
   };
 
-  const handleDelete = async () => {
-    setBusy(true);
-    try {
-      await api.roles.delete(toDelete.id);
-      toast.success('Rol eliminado');
-      setToDelete(null);
-      loadRoles();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusy(false);
+
+  const handleDelete = async (ids) => {
+    const names = roles.filter((r) => ids.includes(r.id)).map((r) => `«${r.name}»`).join(', ');
+    const message = ids.length === 1
+      ? `¿Seguro que quieres eliminar el rol ${names}? Esta acción no se puede deshacer.`
+      : `¿Seguro que quieres eliminar ${ids.length} roles (${names})? Esta acción no se puede deshacer.`;
+
+    const ok = await dialogService.confirm(message, {
+      title: ids.length === 1 ? 'Eliminar rol' : 'Eliminar roles',
+      literals: literals.cancelDelete,
+      confirmButtonVariant: 'destructive'
+    });
+    if (!ok) return;
+
+    const results = await Promise.allSettled(ids.map((id) => api.roles.delete(id)));
+    const failed = results.filter((r) => r.status === 'rejected');
+    const deleted = ids.filter((_, i) => results[i].status === 'fulfilled');
+
+    if (deleted.length) {
+      setRoles((prev) => prev.filter((r) => !deleted.includes(r.id)));
+      toast.success(`${deleted.length} rol/es eliminado/s`);
     }
+    if (failed.length) toast.error(failed[0].reason?.message ?? 'No se pudo eliminar algún rol');
   };
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Gestión de roles</h1>
-        <Button onClick={() => setForm(EMPTY_FORM)}>
-          <Icon name="plus" /> Nuevo rol
-        </Button>
-      </div>
-
-      <ErrorBanner error={error} onRetry={loadRoles} />
-
-      <Card>
-        {loading ? (
-          <LoadingState label="Cargando roles…" />
-        ) : roles.length === 0 ? (
-          !error && <EmptyState>Todavía no hay roles. Crea el primero con «Nuevo rol».</EmptyState>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b">
-                <tr>
-                  <th className={th}>Código</th>
-                  <th className={th}>Nombre</th>
-                  <th className={th}>Descripción</th>
-                  <th className={`${th} text-right`}>Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {roles.map((role) => (
-                  <tr key={role.id}>
-                    <td className={td}><Badge variant="primary">{role.code}</Badge></td>
-                    <td className={`${td} font-medium`}>{role.name}</td>
-                    <td className={`${td} text-muted-foreground`}>{role.description || '—'}</td>
-                    <td className={td}>
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost" size="icon" aria-label={`Editar ${role.name}`}
-                          onClick={() => setForm({
-                            id: role.id,
-                            code: role.code,
-                            name: role.name ?? '',
-                            description: role.description ?? '',
-                          })}
-                        >
-                          <Icon name="edit" />
-                        </Button>
-                        <Button
-                          variant="ghost" size="icon" aria-label={`Eliminar ${role.name}`}
-                          onClick={() => setToDelete(role)}
-                        >
-                          <Icon name="trash" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-
-      <Modal
-        open={form !== null}
-        onClose={closeForm}
-        title={form?.id != null ? 'Editar rol' : 'Nuevo rol'}
-        size="sm"
-        footer={<>
-          <Button variant="outline" onClick={closeForm} disabled={busy}>Cancelar</Button>
-          <Button type="submit" form="role-form" loading={busy}>Guardar</Button>
-        </>}
-      >
-        {form && (
-          <form id="role-form" onSubmit={handleSave} className="space-y-4">
-            <Field
-              label="Código"
-              htmlFor="role-code"
-              hint={form.id != null ? 'El código no se puede cambiar.' : 'Mayúsculas, números y _. Ejemplo: GESTOR_VENTAS'}
-            >
-              <Input
-                id="role-code" value={form.code} maxLength={50} required autoFocus
-                disabled={form.id != null}
-                onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
-              />
-            </Field>
-            <Field label="Nombre" htmlFor="role-name">
-              <Input id="role-name" value={form.name} onChange={setValue('name')} maxLength={100} required />
-            </Field>
-            <Field label="Descripción" htmlFor="role-description">
-              <Textarea id="role-description" rows={3} value={form.description} onChange={setValue('description')} />
-            </Field>
-          </form>
-        )}
-      </Modal>
-
-      <ConfirmDialog
-        open={toDelete !== null}
-        title="Eliminar rol"
-        message={`¿Seguro que quieres eliminar el rol «${toDelete?.name}»? Esta acción no se puede deshacer.`}
-        busy={busy}
-        onConfirm={handleDelete}
-        onCancel={() => { if (!busy) setToDelete(null); }}
-      />
-    </div>
+    <Card>
+      <SectionHeader title="Gestión de roles" description="Crea, edita y elimina los roles de la aplicación" />
+      <ErrorBanner error={error} onRetry={load} />
+      {loading && firstLoad ? (
+        <LoadingState label="Cargando roles…" className="h-20 py-0" />
+      ) : (
+        <DataTable
+          tableKey="roles"
+          data={roles}
+          columns={columns}
+          loading={loading}
+          resizeColumns
+          onRefresh={load}
+          onCreate={() => openForm()}
+          onEdit={(role) => openForm(role)}
+          onDelete={handleDelete}
+          confirmDelete={false}
+        />
+      )}
+    </Card>
   );
 }

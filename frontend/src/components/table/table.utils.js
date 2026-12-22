@@ -9,7 +9,7 @@ export function getValueByPath(obj, path) {
 
 /** Comparador sin acentos, sin distinguir mayúsculas y con orden numérico ("a2" < "a10"). */
 export const accentNumericComparer = (a, b) =>
-  String(a).localeCompare(String(b), 'es', { sensitivity: 'base', numeric: true });
+  String(a).localeCompare(String(b), undefined, { sensitivity: 'accent', numeric: true });
 
 export function debounce(fn, ms) {
   let t;

@@ -1,4 +1,5 @@
 import { dialogService } from './dialog.service';
+import PubSub from '@/lib/pubsub';
 
 const request = (() => {
   
@@ -26,6 +27,7 @@ const request = (() => {
       if (res.status === 401 && token && !loginUrls.includes(url) && currentToken === token) {
         localStorage.removeItem('token');
         window.dispatchEvent(new Event('auth:expired'));
+        PubSub.publish('auth:expired');
       }
 
       let message = res.statusText;

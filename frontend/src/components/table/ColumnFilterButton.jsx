@@ -90,7 +90,7 @@ export function ColumnFilterButton({ column, data, filter, onChange }) {
         {showValueList && (
           <div>
             <p className="py-1 text-center text-xs text-muted-foreground">Valores únicos ({values.length})</p>
-            <div className="max-h-40 overflow-auto rounded-md border">
+            <div className="max-h-40 overflow-auto rounded-md border p-1">
               {values.length === 0 ? (
                 <p className="px-2 py-1 text-xs text-muted-foreground">No hay valores únicos</p>
               ) : (
@@ -100,7 +100,8 @@ export function ColumnFilterButton({ column, data, filter, onChange }) {
                     type="button"
                     onClick={() => toggleValue(name)}
                     className={cn(
-                      'block w-full truncate px-2 py-1 text-left text-xs transition-colors hover:bg-muted',
+                      'block w-full truncate px-2 py-1 mt-px text-left text-xs transition-colors hover:bg-muted rounded-sm',
+                      'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
                       selected.has(name) && 'bg-primary/15 text-primary',
                     )}
                   >

@@ -177,6 +177,7 @@ export default function DialogExamplesPage() {
         ['Error (dos apilados)', showError],
         ['Pregunta', () =>
           dialogService.showQuestion('¿Continuar?', {
+            confirmButtonVariant: 'destructive',
             onConfirm: () => toast.success('Continuamos'),
           })],
         ['Confirm (Promise)', showConfirm],

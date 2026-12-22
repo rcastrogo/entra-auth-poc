@@ -5,6 +5,8 @@ import { useUiSetting } from '@/settings/uiSettingsStore';
 import { CAMERA_MODES } from '@/settings/uiSettings';
 import { Button } from '@/components/ui/ui';
 import { MenuTrigger } from '@/components/ui/MenuTrigger';
+import ComboBox from '@/components/ui/ComboBox';
+import { EXTRA_2D, makeExtraShaders, updatePalette } from './backgroundFxExtras';
 
 const TAU = Math.PI * 2;
 
@@ -20,6 +22,20 @@ const DEFAULT_CFG = {
   resolution: 0.6,
   camera: 'drift',      // 'off' | 'drift' | 'director' | 'interactive'
   cameraStrength: 1,    // 0..2 · amplitud de pan / zoom / rotación
+  text: 'Aceleradores',
+  padding: 0.15,
+  textFormSeconds: 1.5,
+  textHoldSeconds: 2,
+  textBounces: 2,
+  textBounceSeconds: 1.4,
+  textScatterSeconds: 1,
+  paletteColors: [
+    '#60a5fa', '#f87171', '#fde047', // blue-400,  red-400, yellow-300
+    '#3b82f6', '#ef4444', '#facc15', // blue-500,  red-500, yellow-400
+    '#2563eb', '#dc2626', '#eab308', // blue-600,  red-600, yellow-500
+    '#1d4ed8', '#b91c1c', '#ca8a04', // blue-700,  red-700, yellow-600
+    '#93c5fd', '#fca5a5', '#fef08a', // blue-300,  red-300, yellow-200
+  ],
 };
 
 /* ---------- Utilidades ---------- */
@@ -478,6 +494,8 @@ const EFFECTS_2D = {
     }
     ctx.restore();
   },
+
+  ...EXTRA_2D,
 };
 
 /* ==============================================================
@@ -815,6 +833,8 @@ const FRAG_SHADERS = {
   `,
 };
 
+Object.assign(FRAG_SHADERS, makeExtraShaders(SHADER_HEADER, FX_COMMON));
+
 export const BACKGROUND_EFFECTS = [...Object.keys(EFFECTS_2D), ...Object.keys(FRAG_SHADERS)];
 
 function compileShader(gl, type, src) {
@@ -958,6 +978,7 @@ export function BackgroundComponent({ effect = 'shaderMeta', config, className, 
       // Los programas se compilan bajo demanda (solo el efecto activo).
       // Aquí se inyecta la cámara: gl_FragCoord.xy -> fxCam() en todo el shader.
       const programs = {};
+      const palette = {};
       const getProgram = (name) => {
         if (name in programs) return programs[name];
         const frag = FRAG_SHADERS[name];
@@ -966,7 +987,7 @@ export function BackgroundComponent({ effect = 'shaderMeta', config, className, 
           prog,
           pos: gl.getAttribLocation(prog, 'a_pos'),
           u: Object.fromEntries(
-            ['u_res', 'u_time', 'u_mouse', 'u_density', 'u_opacity', 'u_c1', 'u_c2', 'u_c3', 'u_bg', 'u_cam']
+            ['u_res', 'u_time', 'u_mouse', 'u_density', 'u_opacity', 'u_c1', 'u_c2', 'u_c3', 'u_bg', 'u_cam', 'u_palette', 'u_paletteCount']
               .map((n) => [n, gl.getUniformLocation(prog, n)]),
           ),
         };
@@ -1014,6 +1035,11 @@ export function BackgroundComponent({ effect = 'shaderMeta', config, className, 
         gl.uniform3fv(u.u_c2, hexToRgbNorm(cfg.colors[1] || cfg.colors[0]));
         gl.uniform3fv(u.u_c3, hexToRgbNorm(cfg.colors[2] || cfg.colors[0]));
         gl.uniform3fv(u.u_bg, hexToRgbNorm(cfg.background, [0.035, 0.035, 0.043]));
+        if (u.u_palette) {
+          updatePalette(gl, palette, cfg.paletteColors ?? cfg.colors);
+          gl.uniform1i(u.u_palette, 0);
+          gl.uniform1f(u.u_paletteCount, (cfg.paletteColors ?? cfg.colors).length);
+        }
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       };
 
@@ -1112,6 +1138,10 @@ const LABELS = {
   shaderRays: 'Haces de luz (GPU)', shaderCaustics: 'Cáusticas (GPU)',
   shaderContour: 'Contornos (GPU)', shaderNebula: 'Nebulosa (GPU)',
   shaderGrid: 'Rejilla perspectiva (GPU)',
+  shaderBlobs: 'Blobs (GPU)', 
+  shaderPalette: 'Metaballs de colores (GPU)',  
+  blobs: 'Blobs', 
+  textParticles: 'Texto de partículas',
 };
 
 const CAMERA_LABELS = {
@@ -1121,34 +1151,29 @@ const CAMERA_LABELS = {
   interactive: 'Parallax con ratón',
 };
 
-export function BackgroundFXEffectSelect({ className }) {
+export function BackgroundFXEffectSelect({ className, id, name }) {
   const [pref, set] = useBackgroundEffect();
 
   const currentLabel = LABELS[pref] || pref;
 
   const OPTIONS = ['classic', 'auto', ...BACKGROUND_EFFECTS];
-  const items = OPTIONS.map((id) => ({
-    label: LABELS[id] || id,
-    value: id,
-    icon: pref === id ? 'check' : 'none',
-    selected: pref === id,
-    action: () => set(id),
-  }));
+  const options = OPTIONS.map((id) => {
+    const text = LABELS[id] || id;
+    return { value: id, label: id === pref ? currentLabel : text, data: text };
+  });
 
   return (
-    <MenuTrigger items={items}>
-      <Button
-        type="button"
-        variant="outline"
+    <>
+      <ComboBox
+        id={id || "background-effect"}
+        name={name || "background_effect"}
         className={className}
-        aria-label="Efecto de fondo"
-      >
-        <span className="inline-flex items-center gap-2">
-          {currentLabel}
-          <ChevronDown className="size-4" />
-        </span>
-      </Button>
-    </MenuTrigger>
+        options={options}
+        resolve={(text) => text}
+        value={pref}
+        onChange={set}
+      />
+    </>
   );
 }
 

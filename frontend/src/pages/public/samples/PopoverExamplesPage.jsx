@@ -68,8 +68,13 @@ const placements = [
   ['', 'Por defecto'],
   ['bottom-end', 'bottom-end'],
   ['top-end', 'top-end'],
+  ['top-start', 'top-start'],
   ['right-start', 'right-start'],
+  ['right-end', 'right-end'],
+  ['left-end', 'left-end'],
+  ['bottom-start', 'bottom-start'],
   ['left-start', 'left-start'],
+
 ];
 
 const sections = [

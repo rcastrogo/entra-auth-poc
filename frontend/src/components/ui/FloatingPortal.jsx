@@ -4,15 +4,31 @@ import { createPortal } from 'react-dom';
 /**
  * Calcula y aplica left/top (position: fixed) del panel respecto al ancla.
  *
- * placement:
- *  - ''  (por defecto)  debajo del ancla; si no cabe, encima. Alineado a la izquierda
- *                       o, si desborda, a la derecha.
- *  - 'bottom-end' / 'top-end'  alineado al borde derecho del ancla.
- *  - 'right-start' / 'left-start'  al lado del ancla (submenús); se invierte si no cabe.
+ * placement: '' | '<lado>' | '<lado>-<alineación>'
+ *  - lado:        'top' | 'bottom' | 'left' | 'right'
+ *  - alineación:  'start' | 'end'
+ *
+ * Lados verticales (top / bottom):
+ *  - ''  (por defecto)  equivale a 'bottom': debajo del ancla; si no cabe, encima.
+ *                       Alineado a la izquierda o, si desborda, a la derecha.
+ *  - 'bottom' / 'top'   debajo / encima del ancla; se invierte si no cabe.
+ *  - '-start'           alineado al borde izquierdo del ancla.
+ *  - '-end'             alineado al borde derecho del ancla.
+ *  - Sin alineación     izquierda, o derecha si desborda el viewport.
+ *  - Ejemplos: 'bottom-end' (debajo, a la derecha), 'top-end' (encima, a la derecha).
+ *
+ * Lados horizontales (left / right), pensados para submenús y popovers laterales:
+ *  - 'right' / 'left'   a la derecha / izquierda del ancla; se invierte si no cabe.
+ *  - '-start'           alineado con el borde superior del ancla.
+ *  - '-end'             alineado con el borde inferior del ancla.
+ *  - Ejemplos: 'right-start' (a la derecha, arriba), 'left-end' (a la izquierda, abajo).
+ *
+ * En todos los casos el panel se mantiene dentro del viewport.
  */
 function applyPosition(anchor, el, placement, offset) {
-  const side = placement === 'right-start' || placement === 'left-start';
-  if (!side) el.style.minWidth = `${anchor.offsetWidth}px`;
+  const [dir = 'bottom', align] = placement ? placement.split('-') : [];
+  const horizontal = dir === 'left' || dir === 'right';
+  if (!horizontal) el.style.minWidth = `${anchor.offsetWidth}px`;
 
   const rect = anchor.getBoundingClientRect();
   const pW = el.offsetWidth;
@@ -23,29 +39,33 @@ function applyPosition(anchor, el, placement, offset) {
   let left;
   let top;
 
-  if (side) {
-    const showRight = placement === 'right-start'
-      ? vW - rect.right >= pW + offset
-      : rect.left < pW + offset;
-    left = showRight ? rect.right + offset : rect.left - pW - offset;
-    left = Math.min(Math.max(left, offset), vW - pW - offset);
+  if (horizontal) {
+    const fitsRight = vW - rect.right >= pW + offset;
+    const fitsLeft = rect.left >= pW + offset;
+    const useRight = dir === 'right' ? fitsRight || !fitsLeft : !(fitsLeft || !fitsRight);
 
-    top = rect.top;
-    if (top + pH > vH - offset) top = vH - pH - offset;
+    left = useRight ? rect.right + offset : rect.left - pW - offset;
+    left = Math.min(Math.max(left, offset), Math.max(offset, vW - pW - offset));
+
+    top = align === 'end' ? rect.bottom - pH : rect.top;
+    top = Math.min(top, vH - pH - offset);
     top = Math.max(top, offset);
   } else {
-    const showAbove = vH - rect.bottom < pH && rect.top > pH;
-    const alignEnd = placement.endsWith('-end') || (rect.left + pW > vW && rect.right > pW);
+    const fitsBelow = vH - rect.bottom >= pH + offset;
+    const fitsAbove = rect.top >= pH + offset;
+    const useAbove = dir === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove;
+
+    // Sin alineación explícita: izquierda, o derecha si desborda
+    const alignEnd = align === 'end' || (!align && rect.left + pW > vW && rect.right > pW);
 
     left = alignEnd ? rect.right - pW : rect.left;
     left = Math.min(Math.max(left, offset), Math.max(offset, vW - pW - offset));
-    top = showAbove ? rect.top - pH - offset : rect.bottom + offset;
+    top = useAbove ? rect.top - pH - offset : rect.bottom + offset;
   }
 
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
 }
-
 /**
  * FloatingPortal · panel renderizado en document.body y anclado a un elemento.
  *
