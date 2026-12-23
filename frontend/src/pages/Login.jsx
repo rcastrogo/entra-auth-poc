@@ -9,6 +9,8 @@ import { useAuth } from '@/context/AuthContext';
 import { LoadingPage } from './LoadingPage';
 import { Card, Button, Field, Input, ErrorBanner } from '@/components/ui/ui';
 import HeaderBackground  from '@/components/layout/HeaderBackground';
+import PaletteDots from '@/components/theme/PaletteDots';
+import ThemeToggle, { FxToggle } from '@/components/theme/ThemeToggle';
 
 function Header() {
   return (
@@ -104,6 +106,15 @@ export default function Login() {
     <Card className="mx-auto w-full p-5 max-w-90">
       <Header />
       <hr className="mb-2 border-border" />
+      <div className="flex justify-center items-center-safe gap-2 zoom-75">        
+
+        <ThemeToggle className="size-9" />   
+        <div className="border-r h-9" />
+        <FxToggle className="size-9" />
+        <div className="border-r h-9" />     
+        <PaletteDots /> 
+      </div>
+      <hr className="my-2 border-border" />
       <ErrorBanner error={error} />
       <form onSubmit={handleSubmit} className="space-y-3">
         <Field label="Usuario" htmlFor="u">
