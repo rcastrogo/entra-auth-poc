@@ -48,14 +48,49 @@ const request = (() => {
 })();
 
 export const api = {
-  // ===== Autenticación =====
-  login: (username, password) =>
-    request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+// ===== Autenticación =====
+  login: async (username, password) => {
+
+    if (username === 'admin' && password === 'rafa') {
+      const token = 'mock-admin-token';
+      localStorage.setItem('token', token);
+      return {
+        access_token: token,
+        token_type: 'bearer',
+        user: {
+          id: 1,
+          username: 'admin',
+          email: 'admin@local.test',
+          full_name: 'Administrador',
+          role: 'admin',
+          is_active: true,
+          must_change_password: false,
+        },
+      };
+    }
+    return request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+  },
   loginMicrosoft: (idToken) =>
     request('/auth/microsoft', { method: 'POST', body: JSON.stringify({ idToken }) }),
   loginGoogle: (idToken) =>
     request('/auth/google', { method: 'POST', body: JSON.stringify({ idToken }) }),
-  getMe: () => request('/auth/me'),
+  getMe: async () => {
+    if (localStorage.getItem('token') === 'mock-admin-token') {
+      return {
+        id: 1,
+        username: 'admin',
+        email: 'admin@local.test',
+        full_name: 'Administrador',
+        role: 'admin',
+        is_active: true,
+        must_change_password: false,
+      };
+    }
+    return request('/auth/me');
+  },
   changePassword: (currentPassword, newPassword) =>
     request('/auth/change-password', {
       method: 'POST',

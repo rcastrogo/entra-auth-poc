@@ -261,6 +261,21 @@ export function DataTable({
   };
   const requestDelete = () => (confirmDelete ? setDeleteOpen(true) : runDelete());
 
+  // ─── Atajos de teclado ──────────────────────────────────────
+  const handleKeyDown = (e) => {
+    if (loading || deleteOpen || deleting || e.repeat) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.target.closest('button, a, textarea, select, input:not([type="checkbox"])')) return;
+    let action;
+    if (e.key === 'Insert') action = onCreate;
+    else if (e.key === 'Delete' && selected.size > 0) action = onDelete && requestDelete;
+    else if (e.key === 'Enter' && selected.size === 1) action = onEdit && handleEdit;
+
+    if (!action) return;
+    e.preventDefault();
+    action();
+  };
+
   // ─── Redimensionado de columnas ─────────────────────────────
   const startResize = (e) => {
     e.preventDefault();
@@ -401,7 +416,11 @@ export function DataTable({
   }
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div
+      className={cn('space-y-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+    >
       {!hideToolbar && (
         <div className="w-full overflow-x-auto">
           <div className="flex w-full min-w-max items-center gap-1 rounded-lg border bg-muted/40 px-1 py-1">

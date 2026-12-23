@@ -1,0 +1,52 @@
+/* Colores del dashboard, derivados de las paletas de index.css.
+   Importar desde src/index.css, debajo de @import "tailwindcss":
+   @import "./components/ui/dashboard/dashboard.theme.css"; */
+@theme inline {
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-success-text: var(--status-success-text);
+  --color-warning-text: var(--status-warning-text);
+  --color-danger-text: var(--status-danger-text);
+  --color-primary-text: var(--primary-text);
+  --color-primary-solid: var(--primary-text);
+}
+
+@theme {
+  --animate-shimmer: shimmer 1.5s infinite;
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+}
+
+:root {
+  --chart-1: oklch(0.55 var(--chroma-primary) var(--hue-primary));
+  --chart-2: oklch(0.68 var(--chroma-accent) var(--hue-accent));
+  --chart-3: oklch(0.4 var(--chroma-primary) calc(var(--hue-primary) - 60));
+  --chart-4: oklch(0.65 var(--chroma-accent) calc(var(--hue-accent) + 110));
+  --chart-5: oklch(0.8 var(--chroma-primary) var(--hue-primary));
+  --primary-text: oklch(calc(var(--lightness-primary) - 0.14) var(--chroma-primary) var(--hue-primary));
+  --status-success: oklch(0.6 0.15 150);
+  --status-warning: oklch(0.7 0.16 70);
+  --status-danger: var(--destructive);
+  --status-success-text: oklch(0.45 0.12 150);
+  --status-warning-text: oklch(0.48 0.11 65);
+  --status-danger-text: oklch(0.5 0.2 27);
+}
+
+.dark {
+  --chart-1: oklch(0.76 calc(var(--chroma-primary) * 0.8) var(--hue-primary));
+  --chart-2: oklch(0.62 calc(var(--chroma-accent) * 0.8) var(--hue-accent));
+  --chart-3: oklch(0.9 calc(var(--chroma-primary) * 0.6) calc(var(--hue-primary) - 60));
+  --chart-4: oklch(0.72 calc(var(--chroma-accent) * 0.8) calc(var(--hue-accent) + 110));
+  --chart-5: oklch(0.52 calc(var(--chroma-primary) * 0.8) var(--hue-primary));
+  --primary-text: var(--primary);
+  --status-success: oklch(0.75 0.16 150);
+  --status-warning: oklch(0.8 0.15 75);
+  --status-success-text: oklch(0.82 0.15 150);
+  --status-warning-text: oklch(0.85 0.13 80);
+  --status-danger-text: oklch(0.78 0.13 22);
+}

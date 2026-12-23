@@ -5,11 +5,11 @@ import { api } from '@/services/api';
 import {
   Icon, Badge, Button, Card, Checkbox, ErrorBanner, Field, Input, LoadingState, SectionHeader, fmtDate, useToast
 } from '@/components/ui/ui';
-// import { DataTable } from '@/components/table/DataTable';
+import { DataTable } from '@/components/table/DataTable';
 
-const DataTable = lazy(() =>
-  import('@/components/table/DataTable').then((m) => ({ default: m.DataTable })),
-);
+// const DataTable = lazy(() =>
+//   import('@/components/table/DataTable').then((m) => ({ default: m.DataTable })),
+// );
 
 import ComboBox from '@/components/ui/ComboBox';
 import { ColumnValueResolver, dateRangeGrouping, textInitialGrouping, valueGrouping } from '@/components/table/table.model';

@@ -60,6 +60,14 @@ export default function AdminLayout() {
             <FileText className="inline mr-2 size-4 align-text-bottom" />
             Tablas
           </NavLink>
+          <NavLink to="/admin/background-fx-example" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            Efectos de Fondo
+          </NavLink>
+          <NavLink to="/admin/dashboard-example" className={sidebarLink()}>
+            <FileText className="inline mr-2 size-4 align-text-bottom" />
+            Dashboard
+          </NavLink>
         </aside>
         <main className="flex-1 p-4">
           <RouteOutlet />

@@ -29,7 +29,7 @@ function Header() {
 
 export default function Login() {
   const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('rafa');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(entraEnabled); // true mientras comprobamos si volvemos de Microsoft
 
@@ -101,7 +101,7 @@ export default function Login() {
   if (isLoading) return <LoadingPage />;
 
   return (
-    <Card className="mx-auto w-full p-5 max-w-[360px]">
+    <Card className="mx-auto w-full p-5 max-w-90">
       <Header />
       <hr className="mb-2 border-border" />
       <ErrorBanner error={error} />

@@ -22,10 +22,10 @@ const DEFAULT_CFG = {
   resolution: 0.6,
   camera: 'drift',      // 'off' | 'drift' | 'director' | 'interactive'
   cameraStrength: 1,    // 0..2 · amplitud de pan / zoom / rotación
-  text: 'Powered by RCG Fx',
+  text: 'Background Fx',
   padding: 0.15,
   textFormSeconds: 1.5,
-  textHoldSeconds: 2,
+  textHoldSeconds: .5,
   textBounces: 2,
   textBounceSeconds: 1.4,
   textScatterSeconds: 1,

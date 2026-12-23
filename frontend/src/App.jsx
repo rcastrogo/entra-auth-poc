@@ -37,6 +37,8 @@ const UIExamplePage = lazy(() => import('./pages/public/samples/UIExamplePage'))
 const PopoverExamplePage = lazy(() => import('./pages/public/samples/PopoverExamplesPage'));
 const MenuExamplePage = lazy(() => import('./pages/public/samples/MenuExamplesPage'));
 const UsersTablePage = lazy(() => import('./pages/public/samples/UsersTableExamplePage'));
+const BackgroundFXExamplePage = lazy(() => import('./pages/public/samples/BackgroundFXExamplePage.jsx'));
+const DashboardExamplePage = lazy(() => import('./pages/public/samples/DashboardExamplePage.jsx'));
 
 function AppRoutes() {
   return (
@@ -83,6 +85,8 @@ function AppRoutes() {
               <Route path="popover-example" element={<PopoverExamplePage />} />
               <Route path="menu-example" element={<MenuExamplePage />} />
               <Route path="table-example" element={<UsersTablePage />} />
+              <Route path="background-fx-example" element={<BackgroundFXExamplePage />} />
+              <Route path="dashboard-example" element={<DashboardExamplePage />} />
             </Route>
           </Route>
         </Route>

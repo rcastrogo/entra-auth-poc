@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/ui/dashboard/dashboard.theme.css";
 
 /* ==========================================================================
    1) PALETA GLOBAL  ←  ÚNICA SECCIÓN QUE HAY QUE EDITAR PARA CAMBIAR EL ASPECTO
