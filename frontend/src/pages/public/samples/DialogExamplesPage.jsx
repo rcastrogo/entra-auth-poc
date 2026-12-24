@@ -65,7 +65,7 @@ function openTemplate(size) {
     message: (
       <div className="space-y-3 py-2">
         <div className="h-1 overflow-hidden rounded-full bg-muted">
-          <div className="dlg-progress h-full bg-destructive" />
+          <div className="dlg-progress h-full bg-primary" />
         </div>
         <p>Diálogo con contenido JSX y tamaño {size}.</p>
       </div>

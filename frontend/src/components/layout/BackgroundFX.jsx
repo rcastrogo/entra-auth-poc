@@ -1075,7 +1075,12 @@ export function BackgroundComponent({ effect = 'shaderMeta', config, className, 
       for (let i = 0; i < 30; i++) { elapsed += 1 / 30; render(1 / 30, cfg); }
     };
 
-    const onResize = () => { scale = scaleOf(); resizeCanvas(); if (reduce) drawStatic(); };
+   const onResize = () => {
+      scale = scaleOf();
+      resizeCanvas();
+      if (reduce) drawStatic();
+      else render(0, configRef.current); // dt = 0: repinta sin avanzar la animación
+    };
     const onVis = () => (document.hidden ? stop() : start());
     const onMove = (e) => {
       const r = canvas.getBoundingClientRect();

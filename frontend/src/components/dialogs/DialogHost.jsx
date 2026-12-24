@@ -106,7 +106,7 @@ function Dialog({ entry, isTop, zIndex }) {
           aria-label={title || 'Diálogo'}
           tabIndex={-1}
           className={cn(
-            'dlg-zoom relative flex flex-col overflow-hidden rounded-lg border bg-background/90 p-2 text-card-foreground shadow-xl outline-none',
+            'dlg-zoom relative flex flex-col overflow-hidden rounded-lg border bg-card p-2 text-card-foreground shadow-xl outline-none',
             SIZES[size],
           )}
         >

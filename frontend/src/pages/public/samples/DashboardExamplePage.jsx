@@ -16,14 +16,14 @@ import KpiCard from '@/components/ui/dashboard/KpiCard';
 import LineChart from '@/components/ui/dashboard/LineChart';
 import MetricComparison from '@/components/ui/dashboard/MetricComparison';
 import Panel from '@/components/ui/dashboard/Panel';
-import ProgressBar from '@/components/ui/dashboard/ProgressBar';
-import Skeleton from '@/components/ui/dashboard/Skeleton';
+import ProgressBar from '@/components/ui/ProgressBar';
+import Skeleton from '@/components/ui/Skeleton';
 import Sparkline from '@/components/ui/dashboard/Sparkline';
 import StackedBarChart from '@/components/ui/dashboard/StackedBarChart';
 import StatWithTrend from '@/components/ui/dashboard/StatWithTrend';
 import StatusBadge from '@/components/ui/dashboard/StatusBadge';
 import TopList from '@/components/ui/dashboard/TopList';
-import ValueSelector from '@/components/ui/dashboard/ValueSelector';
+import ValueSelector from '@/components/ui/ValueSelector';
 
 // Datos ficticios de ejemplo
 const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];

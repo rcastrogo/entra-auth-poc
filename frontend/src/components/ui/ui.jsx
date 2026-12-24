@@ -249,7 +249,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title}
-        className={cn('relative flex max-h-[90vh] w-full flex-col rounded-2xl border bg-background/90 text-card-foreground shadow-xl', modalSizes[size])}>
+        className={cn('relative flex max-h-[90vh] w-full flex-col rounded-2xl border bg-card text-card-foreground shadow-xl', modalSizes[size])}>
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h3 className="text-lg font-semibold">{title}</h3>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar"><Icon name="x" /></Button>
